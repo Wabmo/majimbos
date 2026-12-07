@@ -1,0 +1,1468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Majimbo's: find new, used original and aftermarket vehicle parts from local sellers in South Africa, and WhatsApp them directly.">
+<title>Majimbo's Spares</title>
+<meta name="theme-color" content="#1746A2">
+<meta property="og:title" content="Majimbo's: vehicle parts and spares">
+<meta property="og:description" content="Find new, used original and aftermarket parts from local sellers, and WhatsApp them directly.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='14' width='58' height='36' rx='7' fill='white' stroke='%230D2350' stroke-width='5'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-weight='700' font-size='21' text-anchor='middle' fill='%230D2350'%3EMJB%3C/text%3E%3C/svg%3E">
+<script src="config.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+html { color-scheme: light; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<style>
+/* Layout: white page with blue type, like a South African number plate. Sticky header with the plate logo,
+   then the wallboard of paid ads, the garage, featured items, tips, and help and support. */
+:root {
+  --bg: #FFFFFF; --soft: #F3F6FC; --card: #FFFFFF; --ink: #0D2350; --ink2: #2F4470; --muted: #56678A; --line: #DCE4F1;
+  --blue: #1746A2; --blue-hover: #10367F; --blue-ink: #FFFFFF; --blue-soft: #E8EFFB;
+  --plate-bg: #FFFFFF; --plate-ink: #0D2350;
+  --new: #17693F; --used: #1746A2; --after: #8A5300; --danger: #B42318;
+  --shadow: 0 1px 2px rgba(13, 35, 80, 0.05), 0 10px 30px rgba(13, 35, 80, 0.07);
+  --lift: 0 12px 36px rgba(13, 35, 80, 0.18);
+  --radius: 16px;
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --plate: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A1630; --soft: #0F1F40; --card: #11244A; --ink: #EAF0FB; --ink2: #C3CFE6; --muted: #9DACC9; --line: #24395F;
+    --blue: #8FB1FF; --blue-hover: #B2CAFF; --blue-ink: #0A1630; --blue-soft: #19305E;
+    --new: #74D4A2; --used: #9DBAFF; --after: #F2C46B; --danger: #FF9B8E;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3); --lift: 0 12px 36px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A1630; --soft: #0F1F40; --card: #11244A; --ink: #EAF0FB; --ink2: #C3CFE6; --muted: #9DACC9; --line: #24395F;
+  --blue: #8FB1FF; --blue-hover: #B2CAFF; --blue-ink: #0A1630; --blue-soft: #19305E;
+  --new: #74D4A2; --used: #9DBAFF; --after: #F2C46B; --danger: #FF9B8E;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3); --lift: 0 12px 36px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 31; background: var(--bg); }
+h1, h2, h3, p { margin: 0; }
+h2, h3 { text-wrap: balance; letter-spacing: -0.015em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--blue); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.wrap { max-width: 1180px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.muted { color: var(--muted); }
+
+/* notice + header */
+.notice { background: var(--blue-soft); color: var(--ink2); font-size: 13px; }
+.notice .wrap { padding-block: 7px; }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 70px; padding-block: 8px; }
+.logo { display: inline-flex; align-items: center; gap: 12px; background: none; border: 0; padding: 4px; border-radius: 12px; cursor: pointer; color: var(--muted); }
+.logo:hover { color: var(--blue); }
+.logo-hint { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }
+.plate { display: inline-flex; align-items: center; gap: 9px; background: var(--plate-bg); color: var(--plate-ink); border: 2px solid var(--plate-ink); border-radius: 8px; padding: 5px 11px 4px; box-shadow: inset 0 0 0 2px var(--plate-bg), inset 0 0 0 3px var(--plate-ink); }
+.plate .bolt { width: 5px; height: 5px; border-radius: 50%; background: var(--plate-ink); }
+.plate-txt { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.plate-txt b { font-family: var(--plate); font-weight: 700; font-size: 29px; letter-spacing: 0.07em; }
+.plate-txt small { font-weight: 700; font-size: 8.5px; letter-spacing: 0.17em; margin-top: 3px; }
+.plate.sm { padding: 3px 9px 2px; gap: 7px; }
+.plate.sm .plate-txt b { font-size: 22px; }
+.plate.sm .plate-txt small { font-size: 7px; }
+.profile-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px 16px 5px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 700; font-size: 14px; cursor: pointer; }
+.profile-btn:hover { border-color: var(--blue); }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: var(--blue-ink); display: grid; place-items: center; font-size: 13px; font-weight: 800; flex: none; }
+.avatar.ghost { background: var(--blue-soft); color: var(--blue); }
+.avatar.lg { width: 48px; height: 48px; font-size: 17px; }
+@media (max-width: 560px) {
+  .logo-hint span { display: none; }
+  .plate-txt b { font-size: 24px; }
+  .plate-txt small { font-size: 7px; }
+}
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 1px solid transparent; background: var(--blue); color: var(--blue-ink); font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn:hover { background: var(--blue-hover); }
+.btn.line { background: transparent; color: var(--blue); border-color: var(--line); }
+.btn.line:hover { background: var(--blue-soft); border-color: var(--blue-soft); }
+.btn.soft { background: var(--blue-soft); color: var(--blue); }
+.btn.soft:hover { background: var(--line); }
+.btn.wide { width: 100%; }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; flex: none; padding: 0; }
+.icon-btn:hover { border-color: var(--blue); color: var(--blue); }
+.linkish { background: none; border: 0; padding: 6px 0; color: var(--blue); font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* sections */
+.sec { padding-block: 40px 4px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; margin-bottom: 18px; }
+.sec-head h2 { font-size: 27px; font-weight: 800; line-height: 1.15; }
+.sec-head p { color: var(--muted); margin-top: 4px; max-width: 60ch; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
+
+/* photo placeholders */
+.ph { background: var(--blue-soft); color: var(--blue); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 600; min-height: 140px; position: relative; }
+.ph svg.i { width: 34px; height: 34px; stroke-width: 1.5; }
+
+/* tags + badges */
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); }
+.tag.plain { background: var(--card); border: 1px solid var(--line); color: var(--muted); }
+.badge { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1.5px solid currentColor; white-space: nowrap; }
+.cond-new { color: var(--new); } .cond-used { color: var(--used); } .cond-after { color: var(--after); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink2); background: var(--card); }
+button.chip { cursor: pointer; min-height: 36px; padding: 6px 12px; }
+button.chip:hover { border-color: var(--blue); color: var(--blue); }
+
+/* wallboard */
+.wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.ad { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.ad-hero { grid-column: span 2; grid-row: span 2; box-shadow: var(--shadow); }
+.hero-slot { flex: 1; display: grid; }
+.slide { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 100%; }
+.slide.fade { animation: fade 0.45s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } }
+.slide .ph { min-height: 260px; }
+.ad-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ad h3 { font-size: 23px; font-weight: 800; line-height: 1.15; }
+.ad-tile h3 { font-size: 17px; }
+.ad-line { color: var(--ink2); }
+.ad-tile .ad-line { font-size: 14px; }
+.facts { display: grid; gap: 5px; font-size: 14px; }
+.fact { display: flex; gap: 8px; align-items: flex-start; color: var(--ink2); }
+.fact svg.i { width: 17px; height: 17px; color: var(--blue); margin-top: 2px; }
+.ad-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+.ad-tile .ph { min-height: 86px; flex-direction: row; gap: 8px; }
+.ad-tile .ph svg.i { width: 26px; height: 26px; }
+.ad-tile .ad-body { padding: 13px 15px 15px; gap: 7px; }
+.wall-ctrl { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-top: 1px solid var(--line); }
+.wall-ctrl .ctr { margin-left: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; padding-right: 4px; }
+.dotb { width: 32px; height: 44px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; padding: 0; }
+.dotb span { width: 9px; height: 9px; border-radius: 50%; background: var(--line); transition: width 0.2s, background 0.2s; }
+.dotb[aria-current="true"] span { width: 22px; border-radius: 6px; background: var(--blue); }
+.ghost-btn { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: 10px; color: var(--ink2); cursor: pointer; padding: 0; }
+.ghost-btn:hover { background: var(--blue-soft); color: var(--blue); }
+.advertise { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px 20px; border: 1.5px dashed var(--blue); border-radius: var(--radius); background: var(--soft); }
+.advertise strong { display: block; font-size: 17px; }
+.advertise p { color: var(--muted); font-size: 14px; }
+@media (max-width: 980px) {
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-hero { grid-row: auto; }
+}
+@media (max-width: 620px) {
+  .wall { grid-template-columns: minmax(0, 1fr); }
+  .ad-hero { grid-column: auto; }
+  .slide { grid-template-columns: minmax(0, 1fr); }
+  .slide .ph { min-height: 160px; }
+}
+
+/* garage */
+.garage-empty { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; background: var(--soft); border-radius: var(--radius); padding: 22px 24px; }
+.garage-empty .ge-text { display: flex; gap: 16px; align-items: flex-start; flex: 1 1 360px; min-width: 0; }
+.ge-ic { width: 48px; height: 48px; border-radius: 14px; background: var(--blue); color: var(--blue-ink); display: grid; place-items: center; flex: none; }
+.garage-empty h3 { font-size: 19px; font-weight: 800; }
+.garage-empty p { color: var(--ink2); margin-top: 2px; max-width: 58ch; }
+.ge-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.garage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .garage { grid-template-columns: minmax(0, 1fr); } }
+.cars { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.carchip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 600; cursor: pointer; }
+.carchip[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
+.sub-h { font-size: 16px; font-weight: 800; margin: 4px 0 10px; }
+.mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-bottom: 22px; }
+.mini { position: relative; display: flex; gap: 12px; align-items: center; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; text-align: left; cursor: pointer; color: var(--ink); width: 100%; }
+.mini:hover { border-color: var(--blue); }
+.mini-ic { width: 44px; height: 44px; border-radius: 12px; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; flex: none; }
+.mini b { display: block; font-size: 14px; line-height: 1.3; }
+.mini small { display: block; color: var(--muted); font-size: 13px; }
+.mini .price { font-size: 15px; }
+.mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.mod { display: flex; gap: 12px; align-items: flex-start; padding: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.mod b { display: block; font-size: 15px; }
+.mod p { color: var(--muted); font-size: 13.5px; margin: 2px 0 8px; }
+.mod .btn { min-height: 40px; padding: 8px 12px; font-size: 13px; }
+.empty-line { padding: 14px 16px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); margin-bottom: 22px; }
+.me-card { background: var(--soft); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.me-top { display: flex; gap: 12px; align-items: center; }
+.me-top b { display: block; font-size: 17px; }
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 14px; margin: 0; font-size: 14px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+
+/* featured items */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.item { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+.item:hover { border-color: var(--blue); box-shadow: var(--shadow); transform: translateY(-2px); }
+.item .ph { min-height: 118px; }
+.item .ph .tag { position: absolute; top: 10px; left: 10px; background: var(--card); }
+.item-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.item h3 { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.open { background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.open::after { content: ""; position: absolute; inset: 0; }
+.fits { color: var(--muted); font-size: 13.5px; }
+.between { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
+.price { font-weight: 800; font-size: 19px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.price.lg { font-size: 30px; }
+.meta { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+
+/* tips */
+.tipbox { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; background: var(--soft); border-radius: var(--radius); padding: 20px 22px; }
+.tip-ic { width: 48px; height: 48px; border-radius: 14px; background: var(--blue); color: var(--blue-ink); display: grid; place-items: center; flex: none; }
+.tip-main { flex: 1 1 340px; min-width: 0; }
+.tip-main p { font-size: 16.5px; font-weight: 500; min-height: 3.1em; }
+.tip-main p.fade { animation: fade 0.4s ease; }
+.tip-ctrl { display: flex; gap: 2px; align-items: center; }
+.tip-ctrl .ctr { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 52px; text-align: center; }
+
+/* support */
+.support { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { .support { grid-template-columns: minmax(0, 1fr); } }
+.lines { background: var(--soft); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.lines h3, .topics-wrap h3 { font-size: 18px; font-weight: 800; }
+.line { display: flex; gap: 12px; align-items: center; }
+.line-ic { width: 40px; height: 40px; border-radius: 12px; background: var(--card); color: var(--blue); display: grid; place-items: center; flex: none; border: 1px solid var(--line); }
+.line small { display: block; color: var(--muted); font-size: 12.5px; }
+.line b { font-weight: 700; }
+.ph-val { border-bottom: 1.5px dashed var(--muted); }
+.lines .note { font-size: 13px; color: var(--muted); }
+.topics-wrap { display: flex; flex-direction: column; gap: 12px; }
+.topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.topic { display: flex; gap: 12px; align-items: center; text-align: left; min-height: 60px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; color: var(--ink); font-weight: 600; font-size: 14px; line-height: 1.3; }
+.topic:hover { border-color: var(--blue); }
+.topic .mini-ic { width: 36px; height: 36px; border-radius: 10px; }
+
+/* footer */
+.foot { margin-top: 48px; border-top: 1px solid var(--line); }
+.foot .wrap { padding-block: 22px calc(96px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; color: var(--muted); font-size: 13px; }
+
+/* dialogs */
+dialog { color: var(--ink); background: var(--bg); }
+dialog::backdrop { background: rgba(9, 22, 52, 0.45); }
+dialog.sheet { margin: 0; padding: 0; border: 0; height: 100%; max-height: 100%; width: min(430px, 100%); max-width: 100%; box-shadow: var(--lift); }
+dialog.sheet.left { inset: 0 auto 0 0; }
+dialog.sheet.right { inset: 0 0 0 auto; }
+dialog.sheet.left[open] { animation: inL 0.24s ease-out; }
+dialog.sheet.right[open] { animation: inR 0.24s ease-out; }
+@keyframes inL { from { transform: translateX(-100%); } }
+@keyframes inR { from { transform: translateX(100%); } }
+.sheet-in { min-height: 100%; display: flex; flex-direction: column; gap: 16px; padding: calc(16px + env(safe-area-inset-top, 0px)) 18px calc(24px + env(safe-area-inset-bottom, 0px)); }
+dialog.sheet.left .sheet-in { padding-left: max(18px, env(safe-area-inset-left, 0px)); }
+dialog.sheet.right .sheet-in { padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-head h2 { font-size: 21px; font-weight: 800; }
+.searchbox { display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--line); border-radius: 14px; padding: 0 12px; background: var(--card); }
+.searchbox:focus-within { border-color: var(--blue); }
+.searchbox input { border: 0; outline: none; background: transparent; min-height: 50px; flex: 1; min-width: 0; font-size: 16px; }
+.seg { display: flex; gap: 4px; padding: 4px; background: var(--soft); border-radius: 14px; }
+.seg button { flex: 1; min-height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--ink2); font-weight: 700; font-size: 13.5px; cursor: pointer; padding: 0 6px; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--blue); box-shadow: var(--shadow); }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--blue); }
+.dres { display: flex; flex-direction: column; gap: 18px; }
+.group h3 { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.rows { display: flex; flex-direction: column; gap: 6px; }
+.row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border: 1px solid transparent; border-radius: 14px; background: none; text-align: left; cursor: pointer; color: var(--ink); }
+.row:hover { background: var(--soft); border-color: var(--line); }
+.row-ic { width: 44px; height: 44px; border-radius: 12px; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; flex: none; }
+.row-main { flex: 1; min-width: 0; }
+.row-main b { display: block; font-size: 14.5px; line-height: 1.3; }
+.row-main small { display: block; color: var(--muted); font-size: 13px; }
+.row-side { font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.empty { padding: 18px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+dialog.modal { padding: 0; border: 1px solid var(--line); border-radius: 18px; width: 100%; max-width: min(560px, calc(100% - 24px)); max-height: calc(100% - 24px); box-shadow: var(--lift); }
+dialog.modal[open] { animation: pop 0.2s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+.m { padding: 16px 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+.m-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.m-head .ref { font-size: 13px; color: var(--muted); }
+.m .ph { min-height: 150px; border-radius: 14px; }
+.m h2 { font-size: 25px; font-weight: 800; line-height: 1.15; }
+.offer { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.offer .field { flex: 1 1 170px; }
+.said { background: var(--blue-soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+.safety { display: flex; gap: 12px; align-items: flex-start; background: var(--soft); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+.safety svg.i { color: var(--blue); margin-top: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* forms */
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lab, .field label { font-size: 13px; font-weight: 600; color: var(--ink2); }
+input[type="text"], input[type="tel"], input[type="email"], input[type="number"], select, textarea { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); }
+textarea { resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: 0; border-color: var(--blue); }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.form .full { grid-column: 1 / -1; }
+@media (max-width: 420px) { .form { grid-template-columns: minmax(0, 1fr); } }
+.hint { font-size: 12.5px; color: var(--muted); }
+.err { color: var(--danger); font-weight: 600; font-size: 14px; }
+.pbox { border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.pbox-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pbox-head h3 { font-size: 16px; font-weight: 800; }
+.car-row { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; background: var(--soft); border-radius: 12px; }
+.car-row span { flex: 1; min-width: 0; font-weight: 600; font-size: 14px; }
+.car-row small { display: block; font-weight: 500; color: var(--muted); }
+.draft-note { font-size: 13px; color: var(--muted); background: var(--soft); border-radius: 12px; padding: 10px 12px; }
+
+/* chat assistant */
+.bot-btn { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40; min-height: 52px; padding: 0 18px 0 14px; border-radius: 999px; background: var(--blue); color: var(--blue-ink); border: 0; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; box-shadow: var(--lift); cursor: pointer; }
+.bot-btn:hover { background: var(--blue-hover); }
+@media (max-width: 600px) { .bot-btn { padding: 0 14px; } .bot-btn .bot-label { display: none; } }
+.bot-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--bg); color: var(--blue); font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+.bot { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(80px + env(safe-area-inset-bottom, 0px)); z-index: 41; width: min(370px, calc(100% - 32px)); height: min(540px, calc(100% - 120px)); background: var(--bg); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--lift); display: flex; flex-direction: column; overflow: hidden; }
+.bot:not([hidden]) { animation: pop 0.2s ease-out; }
+.bot-head { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 14px; border-bottom: 1px solid var(--line); }
+.bot-head .avatar { width: 38px; height: 38px; }
+.bot-head b { display: block; font-size: 15px; }
+.bot-head small { display: block; color: var(--muted); font-size: 12.5px; }
+.bot-head .ghost-btn { margin-left: auto; }
+.bot-tabs { display: flex; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.bot-tab { flex: 1; min-height: 44px; border: 0; border-bottom: 2px solid transparent; background: none; font-weight: 700; font-size: 14px; color: var(--muted); cursor: pointer; }
+.bot-tab[aria-selected="true"] { color: var(--blue); border-bottom-color: var(--blue); }
+.bot-log { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 88%; padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.45; }
+.msg.bot-msg { background: var(--soft); align-self: flex-start; border-bottom-left-radius: 5px; }
+.msg.me { background: var(--blue); color: var(--blue-ink); align-self: flex-end; border-bottom-right-radius: 5px; }
+.msg-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.msg-acts button, .quick button, .alert button.btn { min-height: 36px; padding: 6px 12px; border-radius: 999px; font-size: 13px; }
+.msg-acts button { background: var(--card); border: 1px solid var(--line); color: var(--blue); font-weight: 700; cursor: pointer; }
+.quick { display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px; border-top: 1px solid var(--line); }
+.quick button { white-space: nowrap; border: 1px solid var(--line); background: var(--card); color: var(--ink2); font-weight: 600; cursor: pointer; }
+.quick button:hover { border-color: var(--blue); color: var(--blue); }
+.bot-form { display: flex; gap: 8px; padding: 10px 12px calc(12px); border-top: 1px solid var(--line); }
+.bot-form input { flex: 1; min-width: 0; border-radius: 999px; }
+.bot-form .icon-btn { border-radius: 50%; background: var(--blue); color: var(--blue-ink); border: 0; }
+.alerts { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.alert { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 14px; }
+.alert .mini-ic { width: 36px; height: 36px; border-radius: 10px; }
+.alert.unread { border-color: var(--blue); }
+.alert .btn { margin-top: 8px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 60; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; max-width: calc(100% - 32px); box-shadow: var(--lift); }
+.ph { overflow: hidden; }
+.ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ph.photo { background: var(--soft); }
+.ph .tag { z-index: 1; }
+.verified { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--new); vertical-align: middle; }
+.verified svg.i { width: 15px; height: 15px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.foot-links a, .foot-links button { color: var(--ink2); font: inherit; font-weight: 600; font-size: 13px; background: none; border: 0; padding: 10px 0; cursor: pointer; text-decoration: none; }
+.foot-links a:hover, .foot-links button:hover { color: var(--blue); text-decoration: underline; }
+.ask-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 16px; padding: 16px 20px; border-radius: var(--radius); background: var(--soft); }
+.ask-band strong { display: block; font-size: 17px; }
+.ask-band p { color: var(--muted); font-size: 14px; max-width: 62ch; }
+.consent { font-size: 13px; color: var(--ink2); display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.consent input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--blue); flex: none; }
+.ready { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; background: var(--blue-soft); border-radius: 14px; padding: 14px; font-size: 14px; }
+.ready pre { margin: 0; white-space: pre-wrap; font: inherit; color: var(--ink2); }
+.loading { grid-column: 1 / -1; padding: 28px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); }
+</style>
+</head>
+<body>
+<div class="notice"><div class="wrap" id="notice">Loading Majimbo's…</div></div>
+
+<header class="top">
+  <div class="wrap top-in">
+    <button class="logo" id="logoBtn" type="button" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false" aria-label="Majimbo's. Open search">
+      <span class="plate" aria-hidden="true"><span class="bolt"></span><span class="plate-txt"><b>MAJIMBO'S</b><small>PARTS · SPARES · VEHICLES</small></span><span class="bolt"></span></span>
+      <span class="logo-hint" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span></span>
+    </button>
+    <button class="profile-btn" id="profileBtn" type="button" aria-haspopup="dialog" aria-controls="profile"></button>
+  </div>
+</header>
+
+<main>
+  <section class="sec wrap" aria-labelledby="wallTitle">
+    <div class="sec-head">
+      <div><div class="eyebrow">Sponsored</div><h2 id="wallTitle">Wallboard</h2><p>Businesses that advertise with Majimbo's.</p></div>
+    </div>
+    <div class="wall" id="wall"></div>
+  </section>
+
+  <section class="sec wrap" id="garage" aria-labelledby="garageTitle"></section>
+
+  <section class="sec wrap" aria-labelledby="featTitle">
+    <div class="sec-head">
+      <div><div class="eyebrow" id="featEyebrow">From sellers</div><h2 id="featTitle">Featured items</h2><p id="featSub">Parts that sellers have chosen to feature on the homepage.</p></div>
+      <button class="btn line" type="button" data-act="drawer" data-tab="spares">See all spares</button>
+    </div>
+    <div class="grid" id="featured"></div>
+    <div class="ask-band"><div><strong>Can't find the part you need?</strong><p>Tell us the car and the part. We'll ask the sellers on Majimbo's and get back to you on WhatsApp.</p></div><button class="btn" type="button" data-act="request">Request a part</button></div>
+  </section>
+
+  <section class="sec wrap" aria-labelledby="tipTitle">
+    <div class="sec-head"><div><div class="eyebrow">Good to know</div><h2 id="tipTitle">Tips</h2></div></div>
+    <div class="tipbox" id="tips"></div>
+  </section>
+
+  <section class="sec wrap" id="support" aria-labelledby="supTitle">
+    <div class="sec-head"><div><div class="eyebrow">We're here to help</div><h2 id="supTitle">Help and support</h2></div></div>
+    <div class="support">
+      <div class="lines">
+        <h3>Support lines</h3>
+        <div class="line"><span class="line-ic" data-ic="phone"></span><div><small>Customer care</small><b class="ph-val" id="careCall">[SUPPORT NUMBER]</b></div></div>
+        <div class="line"><span class="line-ic" data-ic="chat"></span><div><small>WhatsApp</small><b class="ph-val" id="careWa">[WHATSAPP NUMBER]</b></div></div>
+        <div class="line"><span class="line-ic" data-ic="mail"></span><div><small>Email</small><b class="ph-val" id="careEmail">[SUPPORT EMAIL]</b></div></div>
+        <div class="line"><span class="line-ic" data-ic="clock"></span><div><small>Hours</small><b class="ph-val" id="careHours">[SUPPORT HOURS]</b></div></div>
+        <p class="note" id="careNote">These are placeholders until the support lines are set up.</p>
+      </div>
+      <div class="topics-wrap">
+        <h3>Contact us for</h3>
+        <div class="topics" id="topics"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span class="plate sm" aria-hidden="true"><span class="bolt"></span><span class="plate-txt"><b>MAJIMBO'S</b><small>PARTS · SPARES · VEHICLES</small></span><span class="bolt"></span></span>
+    <nav class="foot-links" aria-label="More from Majimbo's"><button type="button" data-act="register">Register your business</button><button type="button" data-act="request">Request a part</button><a href="legal.html#privacy">Privacy policy</a><a href="legal.html#terms">Terms of use</a><a href="legal.html#safety">Safety tips</a></nav>
+    <span id="footNote">Majimbo's (MJB). Vehicle parts, spares and vehicles, South Africa.</span>
+  </div>
+</footer>
+
+<dialog id="drawer" class="sheet left" aria-label="Search Majimbo's">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <span class="plate sm" aria-hidden="true"><span class="bolt"></span><span class="plate-txt"><b>MAJIMBO'S</b><small>PARTS · SPARES · VEHICLES</small></span><span class="bolt"></span></span>
+      <button class="icon-btn" type="button" data-act="close" aria-label="Close search" data-ic="close"></button>
+    </div>
+    <form id="dSearch" role="search" novalidate>
+      <label class="lab" for="dq" style="display:block;margin-bottom:6px">Search spares, vehicles and businesses</label>
+      <div class="searchbox"><span data-ic="search" class="muted" style="display:grid"></span><input type="text" id="dq" placeholder="Try alternator, Hilux or tyres" autocomplete="off" autofocus enterkeyhint="search"></div>
+    </form>
+    <div class="seg" role="group" aria-label="What to search">
+      <button type="button" data-tab="all" aria-pressed="true">All</button>
+      <button type="button" data-tab="spares" aria-pressed="false">Spares</button>
+      <button type="button" data-tab="vehicles" aria-pressed="false">Vehicles</button>
+      <button type="button" data-tab="businesses" aria-pressed="false">Businesses</button>
+    </div>
+    <div id="dFit"></div>
+    <div class="dres" id="dRes" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<dialog id="profile" class="sheet right" aria-labelledby="pTitle"><div class="sheet-in" id="pBody"></div></dialog>
+<dialog id="modal" class="modal" aria-labelledby="mTitle"></dialog>
+
+<button class="bot-btn" id="botBtn" type="button" aria-controls="bot" aria-expanded="false"><span data-ic="chat" style="display:grid"></span><span class="bot-label">Ask MJB</span><span class="bot-badge" id="botBadge" hidden></span></button>
+<section class="bot" id="bot" aria-label="MJB assistant" hidden>
+  <div class="bot-head">
+    <span class="avatar">MJB</span>
+    <div><b>MJB assistant</b><small>Answers basic questions</small></div>
+    <button class="ghost-btn" type="button" id="botClose" aria-label="Close assistant" data-ic="close"></button>
+  </div>
+  <div class="bot-tabs" role="tablist">
+    <button class="bot-tab" type="button" role="tab" id="tabChat" aria-selected="true" aria-controls="paneChat">Chat</button>
+    <button class="bot-tab" type="button" role="tab" id="tabAlerts" aria-selected="false" aria-controls="paneAlerts">Alerts</button>
+  </div>
+  <div id="paneChat" role="tabpanel" aria-labelledby="tabChat" style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <div class="bot-log" id="botLog" aria-live="polite"></div>
+    <div class="quick" id="botQuick"></div>
+    <form class="bot-form" id="botForm" novalidate>
+      <label for="botIn" class="lab" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Ask a question</label>
+      <input type="text" id="botIn" placeholder="Ask a question" autocomplete="off">
+      <button class="icon-btn" type="submit" aria-label="Send" data-ic="send"></button>
+    </form>
+  </div>
+  <div id="paneAlerts" role="tabpanel" aria-labelledby="tabAlerts" class="alerts" hidden></div>
+</section>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- icons ----------
+  var ICON = {
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    store: '<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/>',
+    car: '<path d="M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v4H3z"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M3 13h18"/>',
+    wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+    wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
+    disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 5.5v1.5M18.5 12H17M12 18.5V17M5.5 12H7"/>',
+    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    paint: '<path d="M4 4h12v5H4z"/><path d="M16 6h3v5l-7 2v3"/><path d="M11 16h2v5h-2z"/>',
+    phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    pin: '<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    left: '<path d="m15 6-6 6 6 6"/>',
+    right: '<path d="m9 6 6 6-6 6"/>',
+    pause: '<path d="M9 5v14M15 5v14"/>',
+    play: '<path d="M8 5l11 7-11 7z"/>',
+    bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+    megaphone: '<path d="M3 10v4h4l8 4V6L7 10z"/><path d="M18 9a4 4 0 0 1 0 6"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+    send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    out: '<path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M18 12H9"/>'
+  };
+  function ic(name, size) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + '>' + (ICON[name] || ICON.wrench) + '</svg>'; }
+  document.querySelectorAll('[data-ic]').forEach(function (el) { el.innerHTML = ic(el.getAttribute('data-ic')); });
+
+  // ---------- data (examples) ----------
+  var CFG = window.MJB_CONFIG || {};
+  CFG.sheets = CFG.sheets || {};
+  var MAKES = {
+    'Toyota': ['Hilux', 'Corolla', 'Corolla Cross', 'Quantum', 'Fortuner', 'Etios', 'Yaris', 'Starlet', 'Avanza', 'Land Cruiser', 'Tazz', 'RAV4'],
+    'Volkswagen': ['Polo', 'Polo Vivo', 'Golf', 'Citi Golf', 'Jetta', 'Tiguan', 'T-Cross', 'Amarok', 'Caddy', 'Kombi'],
+    'Ford': ['Ranger', 'Fiesta', 'Figo', 'EcoSport', 'Focus', 'Everest', 'Bantam', 'Territory'],
+    'Nissan': ['NP200', 'NP300', 'Navara', 'Almera', 'Micra', 'Qashqai', 'X-Trail', 'Magnite', 'Tiida'],
+    'Hyundai': ['i10', 'Grand i10', 'i20', 'Accent', 'Atos', 'Creta', 'Tucson', 'Venue', 'H100', 'H1'],
+    'Kia': ['Picanto', 'Rio', 'Sonet', 'Seltos', 'Sportage', 'K2700'],
+    'Suzuki': ['Swift', 'Dzire', 'Celerio', 'Baleno', 'Ertiga', 'Vitara Brezza', 'Jimny', 'Super Carry'],
+    'Renault': ['Kwid', 'Sandero', 'Clio', 'Duster', 'Triber', 'Kiger'],
+    'Isuzu': ['KB', 'D-Max', 'MU-X'],
+    'Mahindra': ['Pik Up', 'Scorpio', 'XUV300', 'Bolero'],
+    'Chevrolet': ['Spark', 'Aveo', 'Cruze', 'Utility'],
+    'Opel': ['Corsa', 'Corsa Utility', 'Astra'],
+    'BMW': ['1 Series', '3 Series', '5 Series', 'X1', 'X3', 'X5'],
+    'Mercedes-Benz': ['A-Class', 'C-Class', 'E-Class', 'Vito', 'Sprinter'],
+    'Audi': ['A3', 'A4', 'Q3', 'Q5'],
+    'Honda': ['Brio', 'Jazz', 'Ballade', 'Civic', 'CR-V'],
+    'Mazda': ['Mazda2', 'Mazda3', 'CX-3', 'CX-5', 'BT-50'],
+    'Haval': ['Jolion', 'H6'],
+    'Chery': ['Tiggo 4 Pro', 'Tiggo 7 Pro'],
+    'GWM': ['Steed', 'P-Series'],
+    'Datsun': ['Go', 'Go+'],
+    'Mitsubishi': ['Triton', 'Pajero Sport', 'ASX'],
+    'Peugeot': ['208', '2008', '3008'],
+    'Land Rover': ['Defender', 'Discovery', 'Range Rover Evoque']
+  };
+  var TYPE = {};
+  'Hilux Ranger NP200 NP300 Navara KB D-Max Amarok BT-50 Triton Steed P-Series Bantam Utility|Pik Up|Corsa Utility'.split('|').forEach(function (g, i) { (i === 0 ? g.split(' ') : [g]).forEach(function (m) { TYPE[m.toLowerCase()] = 'bakkie'; }); });
+  'Fortuner|Everest|Land Cruiser|Pajero Sport|MU-X|RAV4|Tiguan|Tucson|Sportage|X-Trail|Qashqai|Creta|Jolion|H6|Duster|CX-5|X3|X5|Q5|Defender|Discovery|Corolla Cross|Seltos|Tiggo 7 Pro'.split('|').forEach(function (m) { TYPE[m.toLowerCase()] = 'suv'; });
+  'Quantum|H100|H1|Kombi|Vito|Sprinter|Caddy|K2700|Super Carry|Avanza'.split('|').forEach(function (m) { TYPE[m.toLowerCase()] = 'van'; });
+  var AREAS = ['Lenasia', 'Lenasia South', 'Ennerdale', 'Eldorado Park', 'Protea Glen', 'Lawley', 'Soweto', 'Johannesburg South', 'Johannesburg CBD', 'Roodepoort', 'Randburg', 'Midrand', 'Other'];
+  var CATS = ['Accessories', 'Body panels', 'Brakes', 'Cooling', 'Electrical', 'Engine', 'Fuel system', 'Gearbox and clutch', 'Interior', 'Lights', 'Suspension', 'Wheels and tyres'];
+  var CAT_IC = { 'Engine': 'wrench', 'Interior': 'car', 'Accessories': 'spark', 'Body panels': 'car', 'Brakes': 'disc', 'Cooling': 'wrench', 'Electrical': 'bolt', 'Fuel system': 'wrench', 'Gearbox and clutch': 'wrench', 'Lights': 'bulb', 'Suspension': 'wrench', 'Wheels and tyres': 'wheel' };
+  var COND = { 'new': 'New', 'used': 'Used original', 'after': 'Aftermarket' };
+  var BIZ_IC = { 'Spares shop': 'store', 'Scrapyard': 'wrench', 'Dealership': 'car', 'Tyre centre': 'wheel', 'Panel beater': 'paint', 'Mechanic': 'wrench', 'Auto electrician': 'bolt', 'Other': 'store' };
+
+  var BIZ = [
+    { id: 'b1', tier: 'hero', name: 'Kwena Auto Spares', type: 'Spares shop', line: 'New, used and aftermarket spares for Toyota, VW, Nissan and Ford.', services: ['New parts', 'Used original', 'Aftermarket', 'Part number lookup'], area: 'Lenasia', hours: 'Mon to Sat, 08:00 to 17:00', phone: '011 000 0101' },
+    { id: 'b2', tier: 'hero', name: 'Ridgeway Salvage', type: 'Scrapyard', line: 'Engines, gearboxes and body panels stripped from written-off cars.', services: ['Engines', 'Gearboxes', 'Body panels', 'Pull your own part'], area: 'Soweto', hours: 'Mon to Fri, 07:30 to 16:30', phone: '011 000 0102' },
+    { id: 'b3', tier: 'hero', name: 'Crestline Motors', type: 'Dealership', line: 'Pre-owned cars, checked and serviced before they go on sale.', services: ['Pre-owned cars', 'Trade-ins', 'Finance help'], area: 'Johannesburg South', hours: 'Mon to Sat, 08:30 to 17:00', phone: '011 000 0103' },
+    { id: 'b4', tier: 'tile', name: 'Ubuntu Tyre & Rim', type: 'Tyre centre', line: 'New and part-worn tyres, balancing and wheel alignment.', services: ['Tyres', 'Balancing', 'Alignment'], area: 'Lenasia', hours: 'Mon to Sat, 08:00 to 16:00', phone: '011 000 0104' },
+    { id: 'b5', tier: 'tile', name: 'Lakeside Panel & Paint', type: 'Panel beater', line: 'Dent repair, spray painting and bumper fixes.', services: ['Dents', 'Spray painting', 'Bumpers'], area: 'Lenasia South', hours: 'Mon to Fri, 08:00 to 17:00', phone: '011 000 0105' },
+    { id: 'b6', tier: 'tile', name: 'Sizwe Mobile Mechanic', type: 'Mechanic', line: 'Services and repairs at your home or workplace.', services: ['Services', 'Brakes', 'Diagnostics'], area: 'Soweto', hours: 'Mon to Sat, 07:00 to 18:00', phone: '011 000 0106' },
+    { id: 'b7', tier: 'tile', name: 'Brightline Auto Electrical', type: 'Auto electrician', line: 'Alternators, starters, wiring and batteries.', services: ['Alternators', 'Starters', 'Batteries'], area: 'Johannesburg South', hours: 'Mon to Fri, 08:00 to 17:00', phone: '011 000 0107' }
+  ];
+  function L(id, title, cat, make, model, y1, y2, cond, price, neg, seller, area, note, featured) {
+    return { id: id, ref: 'MJB-' + (1000 + Number(id.slice(1))), title: title, cat: cat, make: make, model: model, y1: y1, y2: y2, cond: cond, price: price, neg: neg, seller: seller, area: area, note: note, featured: !!featured };
+  }
+  var LISTINGS = [
+    L('e1', 'Alternator', 'Electrical', 'Toyota', 'Hilux', 2005, 2015, 'used', 1200, true, 'Kwena Auto Spares', 'Lenasia', 'Tested and working.', 1),
+    L('e2', 'Front brake pads, set', 'Brakes', 'Volkswagen', 'Polo Vivo', 2010, 2017, 'after', 380, false, 'Kwena Auto Spares', 'Lenasia', 'Boxed, never fitted.'),
+    L('e3', 'Headlight, left', 'Lights', 'Volkswagen', 'Polo', 2010, 2017, 'used', 950, true, 'Private seller', 'Soweto', 'Clear lens, all mounting tabs intact.', 1),
+    L('e4', 'Clutch kit', 'Gearbox and clutch', 'Toyota', 'Quantum', 2005, 2018, 'new', 2400, false, 'Kwena Auto Spares', 'Lenasia', 'Plate, pressure plate and release bearing.', 1),
+    L('e5', 'Radiator', 'Cooling', 'Ford', 'Ranger', 2012, 2019, 'after', 1650, false, 'Kwena Auto Spares', 'Lenasia', 'Manual gearbox models.'),
+    L('e6', 'Rear bumper', 'Body panels', 'Toyota', 'Corolla', 2008, 2013, 'used', 1100, true, 'Ridgeway Salvage', 'Soweto', 'Silver. Light scratches, no cracks.', 1),
+    L('e7', 'Starter motor', 'Electrical', 'Nissan', 'NP200', 2009, 2020, 'used', 850, true, 'Brightline Auto Electrical', 'Johannesburg South', 'Removed from a running bakkie.', 1),
+    L('e8', 'Front shock absorbers, pair', 'Suspension', 'Hyundai', 'i20', 2009, 2014, 'new', 1300, false, 'Kwena Auto Spares', 'Lenasia', 'Sold as a pair.', 1),
+    L('e9', 'Side mirror, right', 'Body panels', 'Ford', 'Fiesta', 2009, 2017, 'after', 520, false, 'Kwena Auto Spares', 'Lenasia', 'Electric adjust, unpainted cover.'),
+    L('e10', 'Gearbox, 5-speed manual', 'Gearbox and clutch', 'Volkswagen', 'Citi Golf', 1990, 2009, 'used', 3500, true, 'Ridgeway Salvage', 'Soweto', 'All gears select cleanly. Come and see it before you buy.', 1),
+    L('e11', 'Fuel pump', 'Fuel system', 'Toyota', 'Etios', 2012, 2020, 'new', 780, false, 'Kwena Auto Spares', 'Lenasia', 'In-tank pump.', 1),
+    L('e12', 'Tail light, left', 'Lights', 'Isuzu', 'KB', 2007, 2012, 'used', 450, true, 'Private seller', 'Johannesburg South', 'No cracks. Bulb holders included.'),
+    L('e13', 'Canopy, full size', 'Accessories', 'Toyota', 'Hilux', 2016, 2024, 'used', 8500, true, 'Private seller', 'Roodepoort', 'White, with keys. Rubber seals in good shape.'),
+    L('e14', 'Tow bar', 'Accessories', 'Ford', 'Ranger', 2012, 2022, 'new', 3200, false, 'Kwena Auto Spares', 'Lenasia', 'Fitting can be arranged.'),
+    L('e15', 'Alloy wheels 15", set of 4', 'Wheels and tyres', 'Volkswagen', 'Polo Vivo', 2010, 2018, 'used', 4800, true, 'Ubuntu Tyre & Rim', 'Lenasia', 'No buckles. Tyres not included.'),
+    L('e16', 'LED headlight bulbs, pair', 'Lights', 'Toyota', 'Corolla', 2008, 2019, 'after', 650, false, 'Brightline Auto Electrical', 'Johannesburg South', 'Plug-in fit.'),
+    L('e17', 'All-terrain tyres, set of 4', 'Wheels and tyres', 'Toyota', 'Hilux', 2005, 2024, 'new', 9600, false, 'Ubuntu Tyre & Rim', 'Lenasia', '265/65 R17. Fitting and balancing included.'),
+    L('e18', 'Brake discs, front pair', 'Brakes', 'Toyota', 'Hilux', 2005, 2015, 'after', 1450, false, 'Kwena Auto Spares', 'Lenasia', 'Sold as a pair.')
+  ];
+  var VEHICLES = [
+    { id: 'v1', title: '2015 Volkswagen Polo Vivo 1.4', km: 142000, price: 89900, gear: 'Manual', fuel: 'Petrol', hist: 'Full', area: 'Johannesburg South', dealer: 'Crestline Motors' },
+    { id: 'v2', title: '2012 Toyota Hilux 2.5 D-4D', km: 265000, price: 164900, gear: 'Manual', fuel: 'Diesel', hist: 'Partial', area: 'Johannesburg South', dealer: 'Crestline Motors' },
+    { id: 'v3', title: '2017 Ford Figo 1.5', km: 98000, price: 109900, gear: 'Manual', fuel: 'Petrol', hist: 'Full', area: 'Johannesburg South', dealer: 'Crestline Motors' },
+    { id: 'v4', title: '2014 Hyundai i20 1.4', km: 121000, price: 94900, gear: 'Automatic', fuel: 'Petrol', hist: 'Full', area: 'Johannesburg South', dealer: 'Crestline Motors' }
+  ];
+  BIZ.forEach(function (b) { b.example = true; });
+  LISTINGS.forEach(function (l, i) { l.example = true; l.order = i; });
+  VEHICLES.forEach(function (v) { v.example = true; });
+  var hasSheets = !!(CFG.sheets.businesses || CFG.sheets.listings || CFG.sheets.vehicles);
+  var REAL = false, loading = hasSheets, loadFailed = false;
+  if (hasSheets || CFG.showExamples === false) { BIZ = []; LISTINGS = []; VEHICLES = []; }
+  var MODS = {
+    bakkie: [['Canopy', 'Keeps tools and loads dry and locked away.', 'canopy'], ['Tow bar', 'For trailers and bike racks. Have it fitted and certified.', 'tow bar'], ['All-terrain tyres', 'Better grip on gravel and farm roads.', 'all-terrain'], ['Load bin liner', 'Protects the bin from scratches and rust.', 'bin liner'], ['LED spotlights', 'More light on dark rural roads. Check the fitting is legal.', 'spotlight']],
+    suv: [['Roof rack', 'Extra space for luggage and camping gear.', 'roof rack'], ['Tow bar', 'For trailers and caravans. Have it fitted and certified.', 'tow bar'], ['All-terrain tyres', 'Better grip off the tar.', 'all-terrain'], ['Side steps', 'Easier to climb in and out.', 'side steps']],
+    van: [['Seat covers', 'Protect the seats from daily wear.', 'seat covers'], ['Reverse camera', 'Easier, safer parking for a long vehicle.', 'reverse camera'], ['Heavy-duty shocks', 'A steadier ride when fully loaded.', 'shock'], ['Vehicle tracker', 'Helps recover the vehicle if it is stolen.', 'tracker']],
+    car: [['Alloy wheels', 'A sharper look. Stay with the sizes your car allows.', 'alloy'], ['Window tint', 'Keeps the cabin cooler. Stay within the legal limit.', 'tint'], ['LED headlight bulbs', 'Brighter light at night, where your lamps support them.', 'LED headlight'], ['Dashcam', 'Records the road in case of an accident or a dispute.', 'dashcam'], ['Speaker upgrade', 'Clearer sound without replacing the radio.', 'speaker']]
+  };
+  var TIPS = [
+    'Check your tyre pressure once a month, when the tyres are cold. The right pressure is on a sticker inside the driver’s door or in the manual.',
+    'Ask the seller for the part number. It is the surest way to know a part fits your car.',
+    'Take the old part with you when you buy a used one, so you can compare them side by side.',
+    'Never pay a deposit to hold a part you have not seen. Meet in a public place and check it first.',
+    'Squealing or grinding brakes need checking soon. Worn pads can damage the discs, which costs more to fix.',
+    'Check your oil level every few weeks, with the engine off and the car on level ground.',
+    'Meeting a seller you don’t know? Go in daylight and bring a friend.',
+    'Before you buy a used engine or gearbox, ask how many kilometres the donor car had done.',
+    'Keep your licence disc up to date. You need it when you sell or transfer a car.',
+    'Replace wiper blades as soon as they start to smear. You will be glad of it in the first storm.'
+  ];
+  var TOPICS = [
+    ['Advertising on the wallboard', 'megaphone'], ['Featuring your items', 'star'], ['Registering your business', 'store'],
+    ['Reporting a scam or suspicious listing', 'shield'], ['Finding a part', 'search'], ['Account and sign-in help', 'key'], ['Something else', 'mail']
+  ];
+
+  // ---------- helpers ----------
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function rand(n) { return 'R' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function opts(items, first, sel) { return (first ? '<option value="">' + esc(first) + '</option>' : '') + items.map(function (i) { return '<option' + (String(i) === String(sel) ? ' selected' : '') + '>' + esc(i) + '</option>'; }).join(''); }
+  function normPhone(p) { var d = String(p || '').replace(/\D/g, ''); if (d.length === 11 && d.indexOf('27') === 0) d = '0' + d.slice(2); return /^0\d{9}$/.test(d) ? d : ''; }
+  function fmtPhone(d) { return d ? d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6) : ''; }
+  function initials(n) { return String(n || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join(''); }
+  function first(n) { return String(n || '').trim().split(/\s+/)[0]; }
+  function carName(v) { return v.year + ' ' + v.make + ' ' + v.model; }
+  function lc(s) { return String(s == null ? '' : s).trim().toLowerCase(); }
+  function fits(l, v) {
+    if (!l.make || lc(l.make) !== lc(v.make)) return false;
+    var a = lc(l.model), b = lc(v.model);
+    if (a && b && a.indexOf(b) === -1 && b.indexOf(a) === -1) return false;
+    var y = Number(v.year);
+    if (l.y1 && y < l.y1) return false;
+    if (l.y2 && y > l.y2) return false;
+    return true;
+  }
+  function fitsText(l) {
+    var s = [l.make, l.model].filter(Boolean).join(' ');
+    if (!s) return 'many vehicles';
+    if (l.y1 && l.y2) return s + ', ' + l.y1 + ' to ' + l.y2;
+    if (l.y1) return s + ', ' + l.y1 + ' onwards';
+    if (l.y2) return s + ', up to ' + l.y2;
+    return s;
+  }
+  function typeOf(model) { return TYPE[lc(model)] || 'car'; }
+  function isMobile(p) { return /^0[678]/.test(normPhone(p)); }
+  function showPhone(p) { var d = normPhone(p); return d ? fmtPhone(d) : String(p || ''); }
+  function waUrl(p, text) { var d = normPhone(p); return d ? 'https://wa.me/27' + d.slice(1) + (text ? '?text=' + encodeURIComponent(text) : '') : ''; }
+  function careWaUrl(text) { return waUrl(CFG.careWhatsApp || CFG.carePhone, text); }
+  function bizWaNum(b) { return b ? (b.wa || (isMobile(b.phone) ? b.phone : '')) : ''; }
+  function siteUrl() { return CFG.siteUrl || (/^https?:$/.test(location.protocol) ? location.href.split('#')[0] : ''); }
+  function photoUrl(p) {
+    p = String(p || '').trim(); if (!p) return '';
+    var m = p.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+    if (m) return 'https://lh3.googleusercontent.com/d/' + m[1];
+    if (/^https?:\/\//i.test(p)) return p;
+    return 'photos/' + p.replace(/^\/+/, '');
+  }
+  function ph(photo, icon, label, extra) {
+    var u = photoUrl(photo);
+    return '<div class="ph' + (u ? ' photo' : '') + '">' + (extra || '') + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy">' : ic(icon) + '<span>' + esc(label) + '</span>') + '</div>';
+  }
+  function verified(b) { return b && b.verified ? ' <span class="verified">' + ic('shield') + 'Verified</span>' : ''; }
+  function track(name) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) {} }
+  function waBtn(url, label, cls, ev) { return '<a class="btn ' + (cls || '') + '" href="' + esc(url) + '" target="_blank" rel="noopener" data-track="' + esc(ev || 'whatsapp') + '">' + ic('chat', 18) + esc(label) + '</a>'; }
+  function contactBtns(b, text, label, ev) {
+    if (!b) return '';
+    var u = waUrl(bizWaNum(b), text);
+    if (u) return waBtn(u, label || 'WhatsApp', '', ev);
+    if (b.example) return '<button class="btn" type="button" data-act="wa">' + ic('chat', 18) + esc(label || 'WhatsApp') + '</button>';
+    if (b.phone) return '<button class="btn" type="button" data-act="copy" data-text="' + esc(showPhone(b.phone)) + '">' + ic('phone', 18) + 'Copy number</button>';
+    return '';
+  }
+  function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+  function bizByName(n) { return BIZ.filter(function (b) { return lc(b.name) === lc(n); })[0]; }
+  function years() { var y = [], top = new Date().getFullYear() + 1; for (var i = top; i >= 1980; i--) y.push(i); return y; }
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var toastT;
+  function toast(t) { var el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 3600); }
+
+  // ---------- state ----------
+  var profile = load('mjb-profile', null);
+  if (profile && !Array.isArray(profile.vehicles)) profile.vehicles = [];
+  var session = !!(load('mjb-session', false) && profile);
+  var readAlerts = load('mjb-alerts-read', []);
+  if (!Array.isArray(readAlerts)) readAlerts = [];
+  var activeCar = profile && profile.vehicles.length ? profile.vehicles[0].id : null;
+  var pMode = profile ? 'signin' : 'create', editDetails = false, editBiz = false;
+  function signedIn() { return !!(session && profile); }
+  function save() { store('mjb-profile', profile); store('mjb-session', session); }
+  function car() { return signedIn() && profile.vehicles.length ? (byId(profile.vehicles, activeCar) || profile.vehicles[0]) : null; }
+
+  // ---------- header ----------
+  function renderHeader() {
+    var b = $('#profileBtn');
+    if (signedIn()) { b.innerHTML = '<span class="avatar">' + esc(initials(profile.name)) + '</span><span>' + esc(first(profile.name)) + '</span>'; b.setAttribute('aria-label', 'Your profile, ' + profile.name); }
+    else { b.innerHTML = '<span class="avatar ghost">' + ic('user', 18) + '</span><span>Sign in</span>'; b.setAttribute('aria-label', 'Sign in or create a profile'); }
+  }
+
+  // ---------- wallboard ----------
+  var heroAds = [];
+  var heroIdx = 0, heroPaused = reduce, heroHover = false;
+  function facts(b, short) {
+    var f = [];
+    if (b.address || b.area) f.push(['pin', short ? (b.area || b.address) : [b.address, b.area].filter(Boolean).join(', ')]);
+    if (b.hours && !short) f.push(['clock', b.hours]);
+    if (b.phone) f.push(['phone', showPhone(b.phone)]);
+    return f.length ? '<div class="facts">' + f.map(function (x) { return '<div class="fact">' + ic(x[0]) + '<span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div>' : '';
+  }
+  function adTags(b) { return '<div class="tags"><span class="tag">Sponsored</span>' + (b.example ? '<span class="tag plain">Example ad</span>' : '') + '</div>'; }
+  function adText(b) { return 'Hi ' + b.name + ', I saw your advert on Majimbo’s.'; }
+  function heroSlide(b, anim) {
+    return '<div class="slide' + (anim && !reduce ? ' fade' : '') + '">' +
+      ph(b.photo, BIZ_IC[b.type], 'Shop photo') +
+      '<div class="ad-body">' + adTags(b) +
+        '<h3>' + esc(b.name) + verified(b) + '</h3>' + (b.line ? '<p class="ad-line">' + esc(b.line) + '</p>' : '') +
+        (b.services && b.services.length ? '<div class="chips">' + b.services.map(function (s) { return '<span class="chip">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
+        facts(b) +
+        '<div class="ad-actions">' + contactBtns(b, adText(b), 'WhatsApp', 'wa-ad-' + b.name) + '<button class="btn line" type="button" data-act="biz" data-id="' + b.id + '">View business</button></div>' +
+      '</div></div>';
+  }
+  function openSpot() {
+    return '<div class="slide"><div class="ph">' + ic('megaphone') + '<span>Your shop photo here</span></div>' +
+      '<div class="ad-body"><div class="tags"><span class="tag">Advertising spot available</span></div><h3>Your business here</h3>' +
+      '<p class="ad-line">Put your shop at the top of the Majimbo’s homepage, with your photo, what you sell and your WhatsApp number.</p>' +
+      '<div class="ad-actions"><button class="btn" type="button" data-act="register" data-interest="Wallboard advert">' + ic('megaphone', 18) + 'Book this spot</button></div></div></div>';
+  }
+  function openTiles(n) {
+    var h = '';
+    for (var i = 0; i < n; i++) h += '<article class="ad ad-tile"><div class="ph">' + ic('megaphone') + '<span>Your shop here</span></div>' +
+      '<div class="ad-body"><div class="tags"><span class="tag plain">Spot available</span></div><h3>Advertise here</h3>' +
+      '<p class="ad-line">A tile on the wallboard for your business, with your photo and WhatsApp number.</p>' +
+      '<div class="ad-actions"><button class="btn soft" type="button" data-act="register" data-interest="Wallboard advert">Book this spot</button></div></div></article>';
+    return h;
+  }
+  function renderWall() {
+    if (loading) { $('#wall').innerHTML = '<div class="loading">Loading the wallboard…</div>'; return; }
+    heroAds = BIZ.filter(function (b) { return b.tier === 'hero'; });
+    if (heroIdx >= heroAds.length) heroIdx = 0;
+    var tiles = BIZ.filter(function (b) { return b.tier === 'tile'; });
+    $('#wall').innerHTML =
+      '<article class="ad ad-hero" aria-roledescription="carousel" aria-label="Featured advertisers">' +
+        '<div class="hero-slot" id="heroSlot">' + (heroAds.length ? heroSlide(heroAds[heroIdx]) : openSpot()) + '</div>' +
+        (heroAds.length > 1 ? '<div class="wall-ctrl">' +
+          '<button class="ghost-btn" type="button" data-act="hero" data-dir="-1" aria-label="Previous advertiser">' + ic('left') + '</button>' +
+          heroAds.map(function (b, i) { return '<button class="dotb" type="button" data-act="herodot" data-i="' + i + '" aria-label="Show ' + esc(b.name) + '"><span></span></button>'; }).join('') +
+          '<button class="ghost-btn" type="button" data-act="hero" data-dir="1" aria-label="Next advertiser">' + ic('right') + '</button>' +
+          '<button class="ghost-btn" type="button" data-act="heropause" id="heroPause"></button>' +
+          '<span class="ctr" id="heroCtr"></span>' +
+        '</div>' : '') +
+      '</article>' +
+      tiles.map(function (b) {
+        return '<article class="ad ad-tile">' + ph(b.photo, BIZ_IC[b.type], 'Shop photo') +
+          '<div class="ad-body">' + adTags(b) +
+            '<h3>' + esc(b.name) + verified(b) + '</h3>' + (b.line ? '<p class="ad-line">' + esc(b.line) + '</p>' : '') +
+            facts(b, true) +
+            '<div class="ad-actions">' + contactBtns(b, adText(b), 'WhatsApp', 'wa-ad-' + b.name) + '<button class="btn soft" type="button" data-act="biz" data-id="' + b.id + '">View</button></div>' +
+          '</div></article>';
+      }).join('') + openTiles(Math.max(0, 4 - tiles.length)) +
+      '<div class="advertise"><div><strong>Put your business on the wallboard</strong><p>Show your shop photo, what you sell and how to reach you, right at the top of the homepage.</p></div>' +
+      '<button class="btn" type="button" data-act="register" data-interest="Wallboard advert">' + ic('megaphone', 18) + 'Advertise here</button></div>';
+    updateHeroCtrl();
+  }
+  function updateHeroCtrl() {
+    document.querySelectorAll('.dotb').forEach(function (d, i) { d.setAttribute('aria-current', String(i === heroIdx)); });
+    var p = $('#heroPause'); if (p) { p.innerHTML = ic(heroPaused ? 'play' : 'pause'); p.setAttribute('aria-label', heroPaused ? 'Play the wallboard' : 'Pause the wallboard'); }
+    var c = $('#heroCtr'); if (c) c.textContent = (heroIdx + 1) + ' / ' + heroAds.length;
+  }
+  function showHero(i, anim) { if (heroAds.length < 2) return; heroIdx = (i + heroAds.length) % heroAds.length; $('#heroSlot').innerHTML = heroSlide(heroAds[heroIdx], anim); updateHeroCtrl(); }
+  setInterval(function () { if (!heroPaused && !heroHover && document.visibilityState !== 'hidden') showHero(heroIdx + 1, true); }, 7000);
+  $('#wall').addEventListener('mouseenter', function () { heroHover = true; }, true);
+  $('#wall').addEventListener('mouseleave', function () { heroHover = false; }, true);
+  $('#wall').addEventListener('focusin', function () { heroHover = true; });
+  $('#wall').addEventListener('focusout', function () { heroHover = false; });
+
+  // ---------- garage ----------
+  function miniItem(l) {
+    return '<button class="mini" type="button" data-act="item" data-id="' + l.id + '"><span class="mini-ic">' + ic(CAT_IC[l.cat]) + '</span><span style="min-width:0;flex:1"><b>' + esc(l.title) + '</b><small>' + COND[l.cond] + (l.area ? ' · ' + esc(l.area) : '') + '</small></span><span class="price">' + rand(l.price) + '</span></button>';
+  }
+  function renderGarage() {
+    var el = $('#garage');
+    if (!signedIn()) {
+      el.innerHTML = '<h2 id="garageTitle" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Your garage</h2>' +
+        '<div class="garage-empty"><div class="ge-text"><span class="ge-icon ge-ic">' + ic('car', 24) + '</span><div><h3>Your garage</h3><p>Create a profile and add the cars you own. Your homepage will then show parts that fit them and upgrades worth looking at.</p></div></div>' +
+        '<div class="ge-actions"><button class="btn" type="button" data-act="profile" data-mode="create">Create profile</button><button class="btn line" type="button" data-act="profile" data-mode="signin">Sign in</button></div></div>';
+      return;
+    }
+    var head = '<div class="sec-head"><div><div class="eyebrow">Your garage</div><h2 id="garageTitle">Hi ' + esc(first(profile.name)) + ', here’s what fits your ' + (profile.vehicles.length > 1 ? 'cars' : 'car') + '</h2></div></div>';
+    if (!profile.vehicles.length) {
+      el.innerHTML = '<div class="sec-head"><div><div class="eyebrow">Your garage</div><h2 id="garageTitle">Hi ' + esc(first(profile.name)) + '</h2></div></div>' +
+        '<div class="garage-empty"><div class="ge-text"><span class="ge-ic">' + ic('plus', 24) + '</span><div><h3>Add your first car</h3><p>Tell us the make, model and year. We’ll show parts that fit it and upgrades to consider.</p></div></div>' +
+        '<div class="ge-actions"><button class="btn" type="button" data-act="profile" data-section="car">Add a car</button></div></div>';
+      return;
+    }
+    var v = car();
+    var parts = LISTINGS.filter(function (l) { return fits(l, v); });
+    var mods = MODS[typeOf(v.model)];
+    el.innerHTML = head +
+      '<div class="garage"><div>' +
+        '<div class="cars" role="group" aria-label="Your cars">' + profile.vehicles.map(function (c) {
+          return '<button class="carchip" type="button" data-act="car" data-id="' + c.id + '" aria-pressed="' + (c.id === v.id) + '">' + ic('car', 18) + esc(c.nick || carName(c)) + '</button>';
+        }).join('') + '<button class="carchip" type="button" data-act="profile" data-section="car" aria-label="Add another car">' + ic('plus', 18) + 'Add</button></div>' +
+        '<h3 class="sub-h">Parts that fit your ' + esc(carName(v)) + '</h3>' +
+        (parts.length ? '<div class="mini-grid">' + parts.slice(0, 6).map(miniItem).join('') + '</div>'
+          : '<p class="empty-line">No parts listed for this car yet. We’ll add an alert when there are. <button class="linkish" type="button" data-act="request">Ask us to find a part</button></p>') +
+        '<h3 class="sub-h">Upgrades to consider</h3>' +
+        '<div class="mods">' + mods.map(function (m) {
+          return '<div class="mod"><span class="mini-ic">' + ic('spark') + '</span><div style="min-width:0"><b>' + esc(m[0]) + '</b><p>' + esc(m[1]) + '</p><button class="btn soft" type="button" data-act="drawer" data-q="' + esc(m[2]) + '" data-tab="spares">Find ' + esc(/^[A-Z]{2}/.test(m[0]) ? m[0] : m[0].charAt(0).toLowerCase() + m[0].slice(1)) + '</button></div></div>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<aside class="me-card" aria-label="Your details">' +
+        '<div class="me-top"><span class="avatar lg">' + esc(initials(profile.name)) + '</span><div><b>' + esc(profile.name) + '</b><span class="muted" style="font-size:13px">Signed in on this device</span></div></div>' +
+        '<dl class="kv"><dt>Mobile</dt><dd>' + esc(fmtPhone(profile.phone)) + '</dd>' +
+        (profile.email ? '<dt>Email</dt><dd>' + esc(profile.email) + '</dd>' : '') +
+        '<dt>Area</dt><dd>' + esc(profile.area || 'Not set') + '</dd>' +
+        '<dt>Cars</dt><dd>' + profile.vehicles.length + '</dd>' +
+        '<dt>Business</dt><dd>' + (profile.business ? esc(profile.business.name) : 'Not registered') + '</dd></dl>' +
+        '<button class="btn line wide" type="button" data-act="profile">' + ic('edit', 18) + 'Edit profile</button>' +
+      '</aside></div>';
+  }
+
+  // ---------- featured ----------
+  function itemCard(l) {
+    return '<article class="item">' + ph(l.photo, CAT_IC[l.cat], 'Part photo', l.featured ? '<span class="tag">Featured</span>' : '') +
+      '<div class="item-body"><h3><button class="open" type="button" data-act="item" data-id="' + esc(l.id) + '">' + esc(l.title) + '</button></h3>' +
+      '<p class="fits">' + esc(fitsText(l)) + '</p>' +
+      '<div class="between"><span class="price">' + rand(l.price) + '</span><span class="badge cond-' + l.cond + '">' + COND[l.cond] + '</span></div>' +
+      '<div class="meta"><span>' + esc(l.seller) + '</span><span>' + esc(l.area) + '</span></div></div></article>';
+  }
+  function renderFeatured() {
+    var f = LISTINGS.filter(function (l) { return l.featured; }).slice(0, 12), latest = !f.length;
+    var rest = LISTINGS.filter(function (l) { return !l.featured; }).sort(function (a, b) { return (b.order || 0) - (a.order || 0); });
+    var list = f.length >= 8 ? f : f.concat(rest.slice(0, 8 - f.length));
+    var mixed = !latest && list.length > f.length;
+    $('#featEyebrow').textContent = latest ? 'Just listed' : 'From sellers';
+    $('#featTitle').textContent = latest ? 'Latest parts' : mixed ? 'Featured and new parts' : 'Featured items';
+    $('#featSub').textContent = latest ? 'The newest parts added to Majimbo’s.' : mixed ? 'Parts sellers have featured, then the newest listings.' : 'Parts that sellers have chosen to feature on the homepage.';
+    $('#featured').innerHTML = loading ? '<div class="loading">Loading parts…</div>'
+      : list.length ? list.map(itemCard).join('')
+      : '<div class="loading">No parts listed yet. We’re adding the first sellers now.</div>';
+  }
+
+  // ---------- tips ----------
+  var tipIdx = Math.floor(Math.random() * TIPS.length), tipPaused = reduce, tipHover = false;
+  function renderTips(anim) {
+    $('#tips').innerHTML = '<span class="tip-ic">' + ic('bulb', 24) + '</span>' +
+      '<div class="tip-main" aria-live="polite"><p class="' + (anim && !reduce ? 'fade' : '') + '">' + esc(TIPS[tipIdx]) + '</p></div>' +
+      '<div class="tip-ctrl"><button class="ghost-btn" type="button" data-act="tip" data-dir="-1" aria-label="Previous tip">' + ic('left') + '</button>' +
+      '<span class="ctr">' + (tipIdx + 1) + ' of ' + TIPS.length + '</span>' +
+      '<button class="ghost-btn" type="button" data-act="tip" data-dir="1" aria-label="Next tip">' + ic('right') + '</button>' +
+      '<button class="ghost-btn" type="button" data-act="tippause" aria-label="' + (tipPaused ? 'Play tips' : 'Pause tips') + '">' + ic(tipPaused ? 'play' : 'pause') + '</button></div>';
+  }
+  setInterval(function () { if (!tipPaused && !tipHover && document.visibilityState !== 'hidden') { tipIdx = (tipIdx + 1) % TIPS.length; renderTips(true); } }, 9000);
+  $('#tips').addEventListener('mouseenter', function () { tipHover = true; });
+  $('#tips').addEventListener('mouseleave', function () { tipHover = false; });
+
+  // ---------- support topics ----------
+  $('#topics').innerHTML = TOPICS.map(function (t) { return '<button class="topic" type="button" data-act="contact" data-topic="' + esc(t[0]) + '"><span class="mini-ic">' + ic(t[1], 18) + '</span><span>' + esc(t[0]) + '</span></button>'; }).join('');
+
+  // ---------- search drawer ----------
+  var drawer = $('#drawer'), dq = '', dtab = 'all', dfit = false;
+  function hay(s) { return s.toLowerCase(); }
+  function match(text, q) { var t = hay(text); return q.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return t.indexOf(w) > -1; }); }
+  function spareRows(list) {
+    return list.map(function (l) { return '<button class="row" type="button" data-act="item" data-id="' + l.id + '"><span class="row-ic">' + ic(CAT_IC[l.cat]) + '</span><span class="row-main"><b>' + esc(l.title) + '</b><small>' + esc(fitsText(l)) + ' · ' + COND[l.cond] + '</small></span><span class="row-side">' + rand(l.price) + '</span></button>'; }).join('');
+  }
+  function vehRows(list) {
+    return list.map(function (v) { return '<button class="row" type="button" data-act="veh" data-id="' + v.id + '"><span class="row-ic">' + ic('car') + '</span><span class="row-main"><b>' + esc(v.title) + '</b><small>' + esc([v.km ? rand(v.km).slice(1) + ' km' : '', v.gear, v.area].filter(Boolean).join(' · ')) + '</small></span><span class="row-side">' + rand(v.price) + '</span></button>'; }).join('');
+  }
+  function bizRows(list) {
+    return list.map(function (b) { return '<button class="row" type="button" data-act="biz" data-id="' + b.id + '"><span class="row-ic">' + ic(BIZ_IC[b.type]) + '</span><span class="row-main"><b>' + esc(b.name) + verified(b) + '</b><small>' + esc([b.type, b.area].filter(Boolean).join(' · ')) + '</small></span></button>'; }).join('');
+  }
+  function renderDrawer() {
+    document.querySelectorAll('#drawer .seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === dtab)); });
+    var v = car();
+    $('#dFit').innerHTML = v && dtab !== 'vehicles' && dtab !== 'businesses' ? '<label class="check"><input type="checkbox" id="dFitBox"' + (dfit ? ' checked' : '') + '> Only spares that fit my ' + esc(v.nick || carName(v)) + '</label>' : '';
+    var res = $('#dRes');
+    if (!dq && dtab === 'all') {
+      res.innerHTML =
+        '<div class="group"><h3>Popular searches</h3><div class="chips">' + ['Alternator', 'Brake pads', 'Headlight', 'Polo Vivo', 'Hilux', 'Tyres'].map(function (q) { return '<button class="chip" type="button" data-act="dq" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div></div>' +
+        '<div class="group"><h3>Spares by category</h3><div class="chips">' + CATS.map(function (c) { return '<button class="chip" type="button" data-act="dq" data-q="' + esc(c) + '" data-tab="spares">' + esc(c) + '</button>'; }).join('') + '</div></div>' +
+        (BIZ.length ? '<div class="group"><h3>Businesses</h3><div class="rows">' + bizRows(BIZ) + '</div></div>' : '');
+      return;
+    }
+    var spares = LISTINGS.filter(function (l) { return (!dq || match([l.title, l.cat, l.make, l.model, l.seller, l.area, COND[l.cond]].join(' '), dq)) && (!dfit || !v || fits(l, v)); });
+    var vehs = VEHICLES.filter(function (x) { return !dq || match([x.title, x.gear, x.fuel, x.area, x.dealer].join(' '), dq); });
+    var bizs = BIZ.filter(function (b) { return !dq || match([b.name, b.type, b.line, (b.services || []).join(' '), b.area, b.address].join(' '), dq); });
+    var html = '', all = dtab === 'all', lim = all ? 5 : 100;
+    function group(title, list, rows, tab) {
+      if (!list.length) return '';
+      return '<div class="group"><h3>' + title + ' (' + list.length + ')</h3><div class="rows">' + rows(list.slice(0, lim)) + '</div>' +
+        (all && list.length > lim ? '<button class="linkish" type="button" data-act="dtab" data-tab="' + tab + '">See all ' + list.length + ' ' + title.toLowerCase() + '</button>' : '') + '</div>';
+    }
+    if (all || dtab === 'spares') html += group('Spares', spares, spareRows, 'spares');
+    if (all || dtab === 'vehicles') html += group('Vehicles', vehs, vehRows, 'vehicles');
+    if (all || dtab === 'businesses') html += group('Businesses', bizs, bizRows, 'businesses');
+    res.innerHTML = html || '<div class="empty"><span>Nothing matches “' + esc(dq) + '” yet.</span><button class="btn soft" type="button" data-act="request">Ask us to find it</button></div>';
+  }
+  function openDrawer(o) {
+    o = o || {};
+    if (o.q != null) dq = o.q;
+    if (o.tab) dtab = o.tab;
+    if (o.fit) { dfit = true; activeCar = o.fit; }
+    $('#dq').value = dq;
+    renderDrawer();
+    if (!drawer.open) { drawer.showModal(); $('#logoBtn').setAttribute('aria-expanded', 'true'); }
+    $('#dq').focus();
+  }
+  drawer.addEventListener('close', function () { $('#logoBtn').setAttribute('aria-expanded', 'false'); });
+  $('#dq').addEventListener('input', function () { dq = this.value.trim(); renderDrawer(); });
+  $('#dSearch').addEventListener('submit', function (e) { e.preventDefault(); });
+  document.querySelectorAll('#drawer .seg button').forEach(function (b) { b.addEventListener('click', function () { dtab = b.getAttribute('data-tab'); renderDrawer(); }); });
+  $('#logoBtn').addEventListener('click', function () { openDrawer(); });
+
+  // ---------- modal: item, vehicle, business, contact ----------
+  var modal = $('#modal');
+  function openModal(html) { modal.innerHTML = '<div class="m">' + html + '</div>'; if (!modal.open) modal.showModal(); var f = modal.querySelector('[data-autofocus]'); if (f) f.focus(); }
+  function mHead(label) { return '<div class="m-head"><span class="ref">' + esc(label) + '</span><button class="icon-btn" type="button" data-act="close" aria-label="Close">' + ic('close') + '</button></div>'; }
+  var safety = '<div class="safety">' + ic('shield') + '<div><b>Trade safely.</b> Meet at the seller’s shop or a busy public place. Check the part before you pay, and never pay a deposit to hold it.</div></div>';
+  var curItem = null;
+  function kv(rows) { return '<dl class="kv">' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>'; }
+  function sectionH(t) { return '<h3 style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">' + t + '</h3>'; }
+  function setHash(h) { try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (e) {} }
+  function openItem(id) {
+    var l = byId(LISTINGS, id); if (!l) return;
+    var b = l.biz || bizByName(l.seller);
+    var waN = l.sellerWa || bizWaNum(b);
+    curItem = { l: l, wa: waN };
+    var ask = 'Hi, I saw your ' + l.title + ' (' + l.ref + ') for ' + rand(l.price) + ' on Majimbo’s. Is it still available?';
+    var link = siteUrl() ? siteUrl() + '#item-' + encodeURIComponent(l.ref) : '';
+    var main = waN ? waBtn(waUrl(waN, ask), 'WhatsApp the seller', '', 'wa-item-' + l.ref)
+      : l.example ? '<button class="btn" type="button" data-act="wa">' + ic('chat', 18) + 'WhatsApp the seller</button>'
+      : (b && b.phone ? '<button class="btn" type="button" data-act="copy" data-text="' + esc(showPhone(b.phone)) + '">' + ic('phone', 18) + 'Copy seller’s number</button>' : '');
+    var report = careWaUrl() ? '<a href="' + esc(careWaUrl('Hi Majimbo’s, I want to report listing ' + l.ref + ' (' + l.title + '). ')) + '" target="_blank" rel="noopener" data-track="report">Report it</a>'
+      : '<button class="linkish" type="button" data-act="contact" data-topic="Reporting a scam or suspicious listing">Report it</button>';
+    setHash('item-' + l.ref);
+    openModal(mHead('Ref ' + l.ref + (l.example ? ' · Example listing' : '')) +
+      ph(l.photo, CAT_IC[l.cat], 'Part photo') +
+      '<div><h2 id="mTitle">' + esc(l.title) + '</h2><p class="muted">Fits ' + esc(fitsText(l)) + '</p></div>' +
+      '<div class="between"><span class="price lg">' + rand(l.price) + '</span><span class="badge cond-' + l.cond + '">' + COND[l.cond] + '</span></div>' +
+      kv([['Category', esc(l.cat)], ['Seller', esc(l.seller) + verified(b)], ['Area', esc(l.area)], ['Price', l.neg ? 'Open to offers' : 'Fixed'], ['Notes', esc(l.note)]]) +
+      (l.neg && (waN || l.example) ? '<form class="offer" id="fOffer" novalidate><div class="field"><label for="oAmt">Your offer in rand</label><input type="number" id="oAmt" min="1" step="1" inputmode="numeric" placeholder="' + Math.round(l.price * 0.9) + '"></div><button class="btn line" type="submit">Make an offer</button></form>' : '') +
+      '<div id="oSaid" hidden></div>' +
+      '<div class="actions">' + main + (b ? '<button class="btn line" type="button" data-act="biz" data-id="' + b.id + '">' + ic('store', 18) + 'View seller</button>' : '') +
+        (link ? waBtn('https://wa.me/?text=' + encodeURIComponent(l.title + ' for ' + rand(l.price) + ' on Majimbo’s: ' + link), 'Share', 'line', 'share-' + l.ref) : '') + '</div>' +
+      safety + '<p class="muted" style="font-size:13px">Something wrong with this listing? ' + report + '</p>');
+  }
+  function openVeh(id) {
+    var v = byId(VEHICLES, id); if (!v) return;
+    var b = bizByName(v.dealer);
+    openModal(mHead(v.example ? 'Example vehicle' : 'Vehicle') +
+      ph(v.photo, 'car', 'Vehicle photos') +
+      '<div><h2 id="mTitle">' + esc(v.title) + '</h2>' + (v.dealer ? '<p class="muted">Sold by ' + esc(v.dealer) + (b && b.verified ? ', a verified dealer' : '') + '</p>' : '') + '</div>' +
+      '<span class="price lg">' + rand(v.price) + '</span>' +
+      kv([['Mileage', v.km ? rand(v.km).slice(1) + ' km' : ''], ['Gearbox', esc(v.gear)], ['Fuel', esc(v.fuel)], ['Service history', esc(v.hist)], ['Area', esc(v.area)]]) +
+      '<div class="actions">' + contactBtns(b, 'Hi, I saw your ' + v.title + ' for ' + rand(v.price) + ' on Majimbo’s. Is it still available?', 'Enquire on WhatsApp', 'wa-vehicle') +
+        (b ? '<button class="btn line" type="button" data-act="biz" data-id="' + b.id + '">View dealer</button>' : '') + '</div>');
+  }
+  function openBiz(id) {
+    var b = byId(BIZ, id); if (!b) return;
+    var items = LISTINGS.filter(function (l) { return l.biz === b || lc(l.seller) === lc(b.name); });
+    var cars = VEHICLES.filter(function (v) { return lc(v.dealer) === lc(b.name); });
+    openModal(mHead((b.tier ? 'Sponsored · ' : '') + (b.example ? 'Example business' : b.type)) +
+      ph(b.photo, BIZ_IC[b.type], 'Shop photo') +
+      '<div><h2 id="mTitle">' + esc(b.name) + verified(b) + '</h2><p class="muted">' + esc(b.type) + '</p></div>' +
+      (b.line ? '<p>' + esc(b.line) + '</p>' : '') +
+      (b.services && b.services.length ? '<div class="chips">' + b.services.map(function (s) { return '<span class="chip">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
+      facts(b) +
+      '<div class="actions">' + contactBtns(b, 'Hi ' + b.name + ', I found you on Majimbo’s.', 'WhatsApp', 'wa-biz-' + b.name) +
+        (b.phone && bizWaNum(b) ? '<button class="btn line" type="button" data-act="copy" data-text="' + esc(showPhone(b.phone)) + '">' + ic('phone', 18) + 'Copy number</button>' : '') + '</div>' +
+      (items.length ? '<div class="group">' + sectionH('Their spares (' + items.length + ')') + '<div class="rows">' + spareRows(items.slice(0, 6)) + '</div></div>' : '') +
+      (cars.length ? '<div class="group">' + sectionH('Their vehicles (' + cars.length + ')') + '<div class="rows">' + vehRows(cars) + '</div></div>' : ''));
+  }
+  var noCare = '<p class="muted" style="font-size:14px">Our customer care line is still being set up. Please try again soon.</p>';
+  var waNote = '<p class="hint full">The button opens WhatsApp with your message filled in. Nothing is sent until you press send there.</p>';
+  function readyBlock(text, label, ev) {
+    var u = careWaUrl(text);
+    return u ? '<div class="ready"><b>Your message is ready.</b><pre>' + esc(text) + '</pre>' + waBtn(u, label || 'Open WhatsApp to send', '', ev) + '</div>' : noCare;
+  }
+  function openContact(topic) {
+    var p = signedIn() ? profile : {};
+    openModal(mHead('Contact us') +
+      '<h2 id="mTitle">Send us a message</h2>' +
+      '<form class="form" id="fContact" novalidate>' +
+        '<div class="field full"><label for="kTopic">Contact us for</label><select id="kTopic">' + opts(TOPICS.map(function (t) { return t[0]; }), '', topic || 'Something else') + '</select></div>' +
+        '<div class="field"><label for="kName">Your name</label><input type="text" id="kName" value="' + esc(p.name || '') + '" autocomplete="name"></div>' +
+        '<div class="field"><label for="kPhone">Mobile number</label><input type="tel" id="kPhone" value="' + esc(fmtPhone(p.phone || '')) + '" autocomplete="tel" placeholder="082 000 0000"></div>' +
+        '<div class="field full"><label for="kMsg">Message</label><textarea id="kMsg" rows="4" placeholder="Tell us what you need" data-autofocus></textarea></div>' +
+        '<p class="err full" id="kErr" role="alert" hidden></p>' + waNote +
+        '<div class="full actions"><button class="btn" type="submit">' + ic('send', 18) + 'Continue</button></div>' +
+      '</form><div id="kOut"></div>');
+  }
+  var INTERESTS = ['Free listing', 'Wallboard advert', 'Featured items', 'Selling vehicles', 'Not sure yet'];
+  function openRegister(interest) {
+    var p = signedIn() ? profile : {}, b = p.business || {};
+    openModal(mHead('Register your business') +
+      '<div><h2 id="mTitle">Get your business on Majimbo’s</h2><p class="muted">Listing is free during the pilot. Send us your details and we’ll add your shop and stock, then confirm on WhatsApp.</p></div>' +
+      '<form class="form" id="fReg" novalidate>' +
+        '<div class="field full"><label for="rName">Business name</label><input type="text" id="rName" maxlength="60" value="' + esc(b.name || '') + '" data-autofocus></div>' +
+        '<div class="field"><label for="rType">Type of business</label><select id="rType">' + opts(Object.keys(BIZ_IC), 'Choose', b.type) + '</select></div>' +
+        '<div class="field"><label for="rArea">Area</label><select id="rArea">' + opts(AREAS, 'Choose', b.area || p.area) + '</select></div>' +
+        '<div class="field"><label for="rPerson">Your name</label><input type="text" id="rPerson" autocomplete="name" value="' + esc(p.name || '') + '"></div>' +
+        '<div class="field"><label for="rPhone">WhatsApp number</label><input type="tel" id="rPhone" autocomplete="tel" placeholder="082 000 0000" value="' + esc(fmtPhone(b.wa || p.phone || '')) + '"></div>' +
+        '<div class="field full"><label for="rSells">What do you sell?</label><textarea id="rSells" rows="2" maxlength="300" placeholder="e.g. Used Toyota and VW parts, engines, gearboxes"></textarea></div>' +
+        '<div class="field full"><label for="rWant">Interested in</label><select id="rWant">' + opts(INTERESTS, '', interest || 'Free listing') + '</select></div>' +
+        '<label class="consent full"><input type="checkbox" id="rOk"> <span>I agree that Majimbo’s may contact me and show these business details on the site. See the <a href="legal.html#privacy" target="_blank" rel="noopener">privacy policy</a>.</span></label>' +
+        '<p class="err full" id="rErr" role="alert" hidden></p>' + waNote +
+        '<div class="full actions"><button class="btn" type="submit">' + ic('send', 18) + 'Continue</button></div>' +
+      '</form><div id="rOut"></div>');
+  }
+  function openRequest() {
+    var v = car(), p = signedIn() ? profile : {};
+    var makes = Object.keys(MAKES).concat(['Other']);
+    openModal(mHead('Request a part') +
+      '<div><h2 id="mTitle">Tell us what you need</h2><p class="muted">We’ll ask the sellers on Majimbo’s and get back to you on WhatsApp.</p></div>' +
+      '<form class="form" id="fReq" novalidate>' +
+        '<div class="field full"><label for="qPart">Part you need</label><input type="text" id="qPart" maxlength="80" placeholder="e.g. Left headlight" data-autofocus></div>' +
+        '<div class="field"><label for="qMake">Make</label><select id="qMake">' + opts(makes, 'Choose', v ? v.make : '') + '</select></div>' +
+        '<div class="field"><label for="qModel">Model</label><input type="text" id="qModel" maxlength="30" value="' + esc(v ? v.model : '') + '" placeholder="e.g. Polo Vivo"></div>' +
+        '<div class="field"><label for="qYear">Year</label><select id="qYear">' + opts(years(), 'Choose', v ? v.year : '') + '</select></div>' +
+        '<div class="field"><label for="qCond">Condition</label><select id="qCond">' + opts(['Any', 'New', 'Used original', 'Aftermarket'], '', 'Any') + '</select></div>' +
+        '<div class="field"><label for="qName">Your name</label><input type="text" id="qName" autocomplete="name" value="' + esc(p.name || '') + '"></div>' +
+        '<div class="field"><label for="qArea">Area</label><select id="qArea">' + opts(AREAS, 'Choose', p.area) + '</select></div>' +
+        '<label class="consent full"><input type="checkbox" id="qOk"> <span>I agree that Majimbo’s may share this request with sellers so they can help.</span></label>' +
+        '<p class="err full" id="qErr" role="alert" hidden></p>' + waNote +
+        '<div class="full actions"><button class="btn" type="submit">' + ic('send', 18) + 'Continue</button></div>' +
+      '</form><div id="qOut"></div>');
+  }
+  modal.addEventListener('click', function (e) { if (e.target === modal) modal.close(); });
+  modal.addEventListener('close', function () { if (/^#item-/.test(location.hash)) setHash(''); });
+  drawer.addEventListener('click', function (e) { if (e.target === drawer) drawer.close(); });
+
+  // ---------- profile panel ----------
+  var pDlg = $('#profile');
+  pDlg.addEventListener('click', function (e) { if (e.target === pDlg) pDlg.close(); });
+  function carForm() {
+    return '<form class="form" id="fCar" novalidate>' +
+      '<div class="field"><label for="cMake">Make</label><select id="cMake">' + opts(Object.keys(MAKES), 'Choose') + '</select></div>' +
+      '<div class="field"><label for="cModel">Model</label><input type="text" id="cModel" list="cModels" maxlength="30" placeholder="e.g. Hilux" autocomplete="off"><datalist id="cModels"></datalist></div>' +
+      '<div class="field"><label for="cYear">Year</label><select id="cYear">' + opts(years(), 'Choose') + '</select></div>' +
+      '<div class="field"><label for="cNick">Nickname <span class="hint">(optional)</span></label><input type="text" id="cNick" maxlength="24" placeholder="e.g. Work bakkie"></div>' +
+      '<p class="err full" id="cErr" role="alert" hidden></p>' +
+      '<div class="full"><button class="btn soft wide" type="submit">' + ic('plus', 18) + 'Add car</button></div></form>';
+  }
+  function bizForm(b) {
+    b = b || {};
+    return '<form class="form" id="fBiz" novalidate>' +
+      '<div class="field full"><label for="bName">Business name</label><input type="text" id="bName" maxlength="60" value="' + esc(b.name || '') + '"></div>' +
+      '<div class="field"><label for="bType">Type</label><select id="bType">' + opts(Object.keys(BIZ_IC), 'Choose', b.type) + '</select></div>' +
+      '<div class="field"><label for="bArea">Area</label><select id="bArea">' + opts(AREAS, 'Choose', b.area) + '</select></div>' +
+      '<div class="field"><label for="bPhone">Business phone</label><input type="tel" id="bPhone" value="' + esc(fmtPhone(b.phone || '')) + '" placeholder="011 000 0000"></div>' +
+      '<div class="field"><label for="bWa">WhatsApp <span class="hint">(optional)</span></label><input type="tel" id="bWa" value="' + esc(fmtPhone(b.wa || '')) + '" placeholder="082 000 0000"></div>' +
+      '<div class="field full"><label for="bHours">Trading hours</label><input type="text" id="bHours" maxlength="60" value="' + esc(b.hours || '') + '" placeholder="Mon to Fri, 08:00 to 17:00"></div>' +
+      '<p class="err full" id="bErr" role="alert" hidden></p>' +
+      '<div class="full actions"><button class="btn" type="submit">' + (b.name ? 'Save business' : 'Register business') + '</button>' + (b.name ? '<button class="btn line" type="button" data-act="bizcancel">Cancel</button>' : '') + '</div></form>';
+  }
+  function renderProfile() {
+    var html = '';
+    if (!signedIn()) {
+      html = '<div class="sheet-head"><h2 id="pTitle">Your profile</h2><button class="icon-btn" type="button" data-act="close" aria-label="Close profile">' + ic('close') + '</button></div>' +
+        '<div class="seg" role="group" aria-label="Sign in or create"><button type="button" data-act="pmode" data-mode="create" aria-pressed="' + (pMode === 'create') + '">Create profile</button><button type="button" data-act="pmode" data-mode="signin" aria-pressed="' + (pMode === 'signin') + '">Sign in</button></div>';
+      if (pMode === 'create') {
+        html += '<form class="form" id="fCreate" novalidate>' +
+          '<div class="field full"><label for="nName">Full name</label><input type="text" id="nName" autocomplete="name" maxlength="60"></div>' +
+          '<div class="field"><label for="nPhone">Mobile number</label><input type="tel" id="nPhone" autocomplete="tel" placeholder="082 000 0000"></div>' +
+          '<div class="field"><label for="nArea">Area</label><select id="nArea">' + opts(AREAS, 'Choose') + '</select></div>' +
+          '<div class="field full"><label for="nEmail">Email <span class="hint">(optional)</span></label><input type="email" id="nEmail" autocomplete="email"></div>' +
+          '<label class="check full"><input type="checkbox" id="nBiz"> I want to register a business too</label>' +
+          '<p class="err full" id="nErr" role="alert" hidden></p>' +
+          '<div class="full"><button class="btn wide" type="submit">Create profile</button></div></form>' +
+          (profile ? '<p class="draft-note">A profile for ' + esc(profile.name) + ' is already saved on this device. Creating a new one replaces it.</p>' : '');
+      } else {
+        html += '<form class="form" id="fSignin" novalidate><div class="field full"><label for="sPhone">Mobile number</label><input type="tel" id="sPhone" autocomplete="tel" placeholder="082 000 0000"></div>' +
+          '<p class="err full" id="sErr" role="alert" hidden></p><div class="full"><button class="btn wide" type="submit">Sign in</button></div></form>';
+      }
+      html += '<p class="draft-note">During the pilot your profile and cars are saved on this phone or computer only. Accounts that work on every device are coming soon.</p>';
+    } else {
+      var p = profile;
+      html = '<div class="sheet-head"><div class="me-top"><span class="avatar lg">' + esc(initials(p.name)) + '</span><div><h2 id="pTitle">' + esc(p.name) + '</h2><span class="muted" style="font-size:13px">' + esc(fmtPhone(p.phone)) + '</span></div></div><button class="icon-btn" type="button" data-act="close" aria-label="Close profile">' + ic('close') + '</button></div>';
+      html += '<div class="pbox"><div class="pbox-head"><h3>Your details</h3>' + (editDetails ? '' : '<button class="linkish" type="button" data-act="editdetails">Edit</button>') + '</div>' +
+        (editDetails ? '<form class="form" id="fDetails" novalidate>' +
+          '<div class="field full"><label for="eName">Full name</label><input type="text" id="eName" value="' + esc(p.name) + '" maxlength="60"></div>' +
+          '<div class="field"><label for="ePhone">Mobile number</label><input type="tel" id="ePhone" value="' + esc(fmtPhone(p.phone)) + '"></div>' +
+          '<div class="field"><label for="eArea">Area</label><select id="eArea">' + opts(AREAS, 'Choose', p.area) + '</select></div>' +
+          '<div class="field full"><label for="eEmail">Email <span class="hint">(optional)</span></label><input type="email" id="eEmail" value="' + esc(p.email || '') + '"></div>' +
+          '<p class="err full" id="eErr" role="alert" hidden></p>' +
+          '<div class="full actions"><button class="btn" type="submit">Save</button><button class="btn line" type="button" data-act="detailscancel">Cancel</button></div></form>'
+          : '<dl class="kv"><dt>Mobile</dt><dd>' + esc(fmtPhone(p.phone)) + '</dd><dt>Area</dt><dd>' + esc(p.area || 'Not set') + '</dd><dt>Email</dt><dd>' + esc(p.email || 'Not added') + '</dd></dl>') + '</div>';
+      html += '<div class="pbox" id="pCars"><div class="pbox-head"><h3>My cars</h3><span class="muted" style="font-size:13px">' + p.vehicles.length + ' saved</span></div>' +
+        p.vehicles.map(function (v) { return '<div class="car-row">' + ic('car') + '<span>' + esc(v.nick || carName(v)) + (v.nick ? '<small>' + esc(carName(v)) + '</small>' : '') + '</span><button class="ghost-btn" type="button" data-act="rmcar" data-id="' + v.id + '" aria-label="Remove ' + esc(carName(v)) + '">' + ic('trash', 18) + '</button></div>'; }).join('') +
+        carForm() + '</div>';
+      html += '<div class="pbox"><div class="pbox-head"><h3>My business</h3>' + (p.business && !editBiz ? '<button class="linkish" type="button" data-act="editbiz">Edit</button>' : '') + '</div>' +
+        (p.business && !editBiz
+          ? '<dl class="kv"><dt>Name</dt><dd>' + esc(p.business.name) + '</dd><dt>Type</dt><dd>' + esc(p.business.type) + '</dd><dt>Area</dt><dd>' + esc(p.business.area) + '</dd><dt>Phone</dt><dd>' + esc(fmtPhone(p.business.phone)) + '</dd>' + (p.business.wa ? '<dt>WhatsApp</dt><dd>' + esc(fmtPhone(p.business.wa)) + '</dd>' : '') + (p.business.hours ? '<dt>Hours</dt><dd>' + esc(p.business.hours) + '</dd>' : '') + '</dl>' +
+            '<div class="actions"><button class="btn" type="button" data-act="register">' + ic('send', 18) + 'Send to Majimbo\u2019s to get listed</button></div>'
+          : (p.business ? '' : '<p class="muted" style="font-size:14px">Run a spares shop, scrapyard, workshop or dealership? Save its details here, then send them to us to get listed.</p>') + bizForm(editBiz ? p.business : null)) + '</div>';
+      html += '<button class="btn line" type="button" data-act="signout">' + ic('out', 18) + 'Sign out</button>' +
+        '<p class="draft-note">During the pilot your profile is saved on this phone or computer only.</p>';
+    }
+    $('#pBody').innerHTML = html;
+  }
+  function openProfile(o) {
+    o = o || {};
+    if (o.mode) pMode = o.mode;
+    renderProfile();
+    if (!pDlg.open) pDlg.showModal();
+    var f = null;
+    if (o.section === 'car' && signedIn()) f = $('#cMake');
+    else if (!signedIn()) f = pMode === 'create' ? $('#nName') : $('#sPhone');
+    if (f) { f.focus(); if (o.section === 'car') f.scrollIntoView({ block: 'center' }); }
+  }
+  $('#profileBtn').addEventListener('click', function () { openProfile(); });
+
+  // ---------- assistant ----------
+  var bot = $('#bot'), botOpen = false, botTab = 'chat', log = [];
+  var QUICK = ['How do I find a part?', 'How do I sell?', 'Is it safe?', 'Advertise my business', 'Talk to support'];
+  var ANSWERS = [
+    { k: ['request', "can't find", 'cant find', 'not listed', 'wanted', 'nobody has'], a: 'Use Request a part. Tell us the car and the part, and we’ll ask the sellers on Majimbo’s and get back to you on WhatsApp.', acts: [{ label: 'Request a part', act: 'request' }] },
+    { k: ['find', 'buy', 'search', 'looking for', 'need a', 'where'], a: 'Tap the MAJIMBO’S number plate at the top left. It opens search, where you can look for spares, vehicles and businesses. Add your car to your profile and you can show only parts that fit it.', acts: [{ label: 'Open search', act: 'drawer' }] },
+    { k: ['sell', 'listing', 'list my', 'post', 'my shop', 'my stock'], a: 'Shops, scrapyards, mechanics and dealers can get listed free during the pilot. Tap Register your business and send us your details on WhatsApp. We’ll add your shop and stock for you.', acts: [{ label: 'Register my business', act: 'register' }] },
+    { k: ['safe', 'scam', 'fraud', 'deposit', 'trust', 'stolen', 'verified'], a: 'Meet at the seller’s shop or a busy public place, check the part before you pay, and never pay a deposit to hold something you haven’t seen. Businesses with a Verified badge have been checked by our team. If a listing looks wrong, report it.', acts: [{ label: 'Report a listing', act: 'contact', topic: 'Reporting a scam or suspicious listing' }] },
+    { k: ['advertis', 'wallboard', 'advert', 'promot', 'feature', 'sponsor'], a: 'Businesses can book a spot on the wallboard at the top of the homepage, and sellers can feature items. Send us your details and we’ll explain the options.', acts: [{ label: 'Ask about advertising', act: 'register', interest: 'Wallboard advert' }] },
+    { k: ['account', 'register', 'sign', 'login', 'log in', 'profile', 'password'], a: 'Use the profile button at the top right to save your details and the cars you own. During the pilot your profile is saved on this device only.', acts: [{ label: 'Open profile', act: 'profile' }] },
+    { k: ['my car', 'vehicle', 'garage', 'suggest', 'upgrade', 'mod', 'fit'], a: 'Add your car to your profile. Your homepage will then show parts listed for it and upgrades worth looking at.', acts: [{ label: 'Add my car', act: 'profile', section: 'car' }] },
+    { k: ['price', 'cost', 'fee', 'free', 'charge', 'pay'], a: 'Searching and contacting sellers is free. Listing is free for businesses during the pilot. Wallboard and featured spots are paid; ask us for the prices.', acts: [{ label: 'Ask about prices', act: 'register', interest: 'Wallboard advert' }] },
+    { k: ['deliver', 'courier', 'collect', 'pickup', 'shipping'], a: 'Most parts are collected from the seller. If you need delivery, agree it with the seller on WhatsApp.' },
+    { k: ['contact', 'support', 'help', 'human', 'person', 'call', 'number', 'email', 'complain'], a: 'You can reach our customer care team on WhatsApp. The details are under Help and support at the bottom of the page.', acts: [{ label: 'Message customer care', act: 'contact', topic: 'Something else' }, { label: 'Show support lines', act: 'scroll', to: 'support' }] },
+    { k: ['hello', 'hi', 'hey', 'howzit', 'sawubona', 'molo', 'good morning', 'salaam'], a: 'Hi! I can help with finding parts, selling, staying safe and your profile. What do you need?' },
+    { k: ['thank', 'shot', 'cheers'], a: 'Pleasure. Shout if you need anything else.' }
+  ];
+  function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function answer(q) {
+    var t = q.toLowerCase(), best = null, score = 0;
+    ANSWERS.forEach(function (a) {
+      var s = 0;
+      a.k.forEach(function (k) { var re = new RegExp('\\b' + reEsc(k) + (k.length <= 3 ? '\\b' : '')); if (re.test(t)) s++; });
+      if (s > score) { score = s; best = a; }
+    });
+    return best || { a: 'I’m a simple assistant, so I only know the basics. Try one of the questions below, or message our support team.', acts: [{ label: 'Message support', act: 'contact', topic: 'Something else' }] };
+  }
+  function actAttrs(a) {
+    return 'data-act="' + a.act + '"' + (a.topic ? ' data-topic="' + esc(a.topic) + '"' : '') + (a.section ? ' data-section="' + a.section + '"' : '') + (a.to ? ' data-to="' + a.to + '"' : '') + (a.fit ? ' data-fit="' + a.fit + '" data-tab="spares"' : '') + (a.interest ? ' data-interest="' + esc(a.interest) + '"' : '');
+  }
+  function renderLog() {
+    $('#botLog').innerHTML = log.map(function (m) {
+      return '<div class="msg ' + (m.me ? 'me' : 'bot-msg') + '">' + esc(m.text) +
+        (m.acts && m.acts.length ? '<div class="msg-acts">' + m.acts.map(function (a) { return '<button type="button" ' + actAttrs(a) + '>' + esc(a.label) + '</button>'; }).join('') + '</div>' : '') + '</div>';
+    }).join('');
+    var lg = $('#botLog'); lg.scrollTop = lg.scrollHeight;
+  }
+  function ask(q) {
+    log.push({ me: true, text: q });
+    var a = answer(q);
+    log.push({ text: a.a, acts: a.acts });
+    renderLog();
+  }
+  function alerts() {
+    var a = [{ id: 'welcome', ic: 'search', text: 'Welcome to Majimbo’s. Tap the number plate at the top left to search spares, vehicles and businesses.', act: { label: 'Open search', act: 'drawer' } }];
+    if (!signedIn()) a.push({ id: 'join', ic: 'user', text: 'Create a profile and add your car to see parts that fit it.', act: { label: 'Create profile', act: 'profile' } });
+    else if (!profile.vehicles.length) a.push({ id: 'addcar', ic: 'car', text: 'Add your car to see parts that fit it.', act: { label: 'Add my car', act: 'profile', section: 'car' } });
+    else profile.vehicles.forEach(function (v) {
+      var n = LISTINGS.filter(function (l) { return fits(l, v); }).length;
+      a.push({ id: 'fit-' + v.id + '-' + n, ic: 'car', text: n ? n + ' part' + (n > 1 ? 's' : '') + ' listed that fit your ' + carName(v) + '.' : 'No parts listed for your ' + carName(v) + ' yet. We’ll alert you when there are.', act: n ? { label: 'See them', act: 'drawer', fit: v.id } : null });
+    });
+    if (signedIn() && profile.business) a.push({ id: 'wall-' + profile.business.name, ic: 'megaphone', text: 'Want ' + profile.business.name + ' listed on Majimbo\u2019s? Send us your details.', act: { label: 'Get listed', act: 'register' } });
+    a.push({ id: 'safety', ic: 'shield', text: 'Stay safe: never pay a deposit for a part you haven’t seen.' });
+    return a;
+  }
+  function renderBadge() {
+    var n = alerts().filter(function (x) { return readAlerts.indexOf(x.id) === -1; }).length;
+    var b = $('#botBadge'); b.hidden = !n; b.textContent = n;
+    $('#botBtn').setAttribute('aria-label', 'Ask MJB assistant' + (n ? ', ' + n + ' new alert' + (n > 1 ? 's' : '') : ''));
+    $('#tabAlerts').textContent = 'Alerts' + (n ? ' (' + n + ')' : '');
+  }
+  function renderAlerts() {
+    var list = alerts();
+    $('#paneAlerts').innerHTML = list.map(function (x) {
+      return '<div class="alert' + (readAlerts.indexOf(x.id) === -1 ? ' unread' : '') + '"><span class="mini-ic">' + ic(x.ic, 18) + '</span><div>' + esc(x.text) +
+        (x.act ? '<div><button class="btn soft" type="button" ' + actAttrs(x.act) + '>' + esc(x.act.label) + '</button></div>' : '') + '</div></div>';
+    }).join('');
+    list.forEach(function (x) { if (readAlerts.indexOf(x.id) === -1) readAlerts.push(x.id); });
+    store('mjb-alerts-read', readAlerts);
+  }
+  function setBotTab(t) {
+    botTab = t;
+    $('#tabChat').setAttribute('aria-selected', String(t === 'chat'));
+    $('#tabAlerts').setAttribute('aria-selected', String(t === 'alerts'));
+    $('#paneChat').hidden = t !== 'chat';
+    $('#paneChat').style.display = t === 'chat' ? 'flex' : 'none';
+    $('#paneAlerts').hidden = t !== 'alerts';
+    if (t === 'alerts') { renderAlerts(); renderBadge(); }
+  }
+  function openBot(open) {
+    botOpen = open;
+    bot.hidden = !open;
+    $('#botBtn').setAttribute('aria-expanded', String(open));
+    if (open) {
+      if (!log.length) { log.push({ text: 'Hi' + (signedIn() ? ' ' + first(profile.name) : '') + ', I’m the MJB assistant. Ask me how things work, or pick a question below.' }); renderLog(); }
+      setBotTab(botTab);
+      if (botTab === 'chat') $('#botIn').focus();
+    } else { $('#botBtn').focus(); }
+  }
+  $('#botQuick').innerHTML = QUICK.map(function (q) { return '<button type="button" data-ask="' + esc(q) + '">' + esc(q) + '</button>'; }).join('');
+  $('#botQuick').addEventListener('click', function (e) { var b = e.target.closest('[data-ask]'); if (b) ask(b.getAttribute('data-ask')); });
+  $('#botBtn').addEventListener('click', function () { openBot(!botOpen); });
+  $('#botClose').addEventListener('click', function () { openBot(false); });
+  $('#tabChat').addEventListener('click', function () { setBotTab('chat'); });
+  $('#tabAlerts').addEventListener('click', function () { setBotTab('alerts'); });
+  $('#botForm').addEventListener('submit', function (e) { e.preventDefault(); var v = $('#botIn').value.trim(); if (!v) return; $('#botIn').value = ''; ask(v); });
+  bot.addEventListener('keydown', function (e) { if (e.key === 'Escape') openBot(false); });
+
+  // ---------- render all ----------
+  function renderAll() { renderHeader(); renderGarage(); if (pDlg.open) renderProfile(); if (drawer.open) renderDrawer(); renderBadge(); if (botOpen && botTab === 'alerts') renderAlerts(); }
+
+  // ---------- actions ----------
+  function closeAll() { [modal, pDlg, drawer].forEach(function (d) { if (d.open) d.close(); }); }
+  document.addEventListener('click', function (e) {
+    var tr = e.target.closest('[data-track]'); if (tr) track(tr.getAttribute('data-track'));
+    var t = e.target.closest('[data-act]'); if (!t) return;
+    var a = t.getAttribute('data-act'), id = t.getAttribute('data-id');
+    switch (a) {
+      case 'close': var d = t.closest('dialog'); if (d) d.close(); break;
+      case 'item': openItem(id); break;
+      case 'veh': openVeh(id); break;
+      case 'biz': openBiz(id); break;
+      case 'wa': toast('This is an example business, so it has no WhatsApp number.'); break;
+      case 'register': closeAll(); if (botOpen && window.innerWidth < 700) openBot(false); openRegister(t.getAttribute('data-interest')); break;
+      case 'request': closeAll(); if (botOpen && window.innerWidth < 700) openBot(false); openRequest(); break;
+      case 'copy':
+        var txt = t.getAttribute('data-text');
+        try { navigator.clipboard.writeText(txt).then(function () { toast('Number copied: ' + txt); }, function () { toast('The number is ' + txt); }); } catch (err) { toast('The number is ' + txt); }
+        break;
+      case 'msgseller': var s = $('#oSaid'); if (s) { s.textContent = 'Chat is not connected in this draft. On the live site this opens a private chat with the seller.'; s.hidden = false; } break;
+      case 'drawer':
+        if (modal.open) modal.close(); if (pDlg.open) pDlg.close(); if (botOpen && window.innerWidth < 700) openBot(false);
+        openDrawer({ q: t.getAttribute('data-q') || '', tab: t.getAttribute('data-tab') || 'all', fit: t.getAttribute('data-fit') });
+        break;
+      case 'dq': dq = t.getAttribute('data-q'); if (t.getAttribute('data-tab')) dtab = t.getAttribute('data-tab'); $('#dq').value = dq; renderDrawer(); break;
+      case 'dtab': dtab = t.getAttribute('data-tab'); renderDrawer(); break;
+      case 'profile':
+        closeAll(); if (botOpen && window.innerWidth < 700) openBot(false);
+        openProfile({ mode: t.getAttribute('data-mode'), section: t.getAttribute('data-section') });
+        break;
+      case 'pmode': pMode = t.getAttribute('data-mode'); renderProfile(); var f = pMode === 'create' ? $('#nName') : $('#sPhone'); if (f) f.focus(); break;
+      case 'contact':
+        if (pDlg.open) pDlg.close(); if (drawer.open) drawer.close(); if (botOpen && window.innerWidth < 700) openBot(false);
+        var tp = t.getAttribute('data-topic');
+        if (tp === 'Registering your business') openRegister();
+        else if (tp === 'Advertising on the wallboard') openRegister('Wallboard advert');
+        else if (tp === 'Featuring your items') openRegister('Featured items');
+        else if (tp === 'Finding a part') openRequest();
+        else openContact(tp);
+        break;
+      case 'scroll': var el = document.getElementById(t.getAttribute('data-to')); if (el) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); break;
+      case 'car': activeCar = id; renderGarage(); break;
+      case 'hero': showHero(heroIdx + Number(t.getAttribute('data-dir')), true); break;
+      case 'herodot': showHero(Number(t.getAttribute('data-i')), true); break;
+      case 'heropause': heroPaused = !heroPaused; updateHeroCtrl(); break;
+      case 'tip': tipIdx = (tipIdx + Number(t.getAttribute('data-dir')) + TIPS.length) % TIPS.length; renderTips(true); break;
+      case 'tippause': tipPaused = !tipPaused; renderTips(false); var tb = document.querySelector('[data-act="tippause"]'); if (tb) tb.focus(); break;
+      case 'editdetails': editDetails = true; renderProfile(); $('#eName').focus(); break;
+      case 'detailscancel': editDetails = false; renderProfile(); break;
+      case 'editbiz': editBiz = true; renderProfile(); $('#bName').focus(); break;
+      case 'bizcancel': editBiz = false; renderProfile(); break;
+      case 'rmcar':
+        var gone = byId(profile.vehicles, id);
+        profile.vehicles = profile.vehicles.filter(function (v) { return v.id !== id; });
+        if (activeCar === id) activeCar = profile.vehicles.length ? profile.vehicles[0].id : null;
+        save(); renderAll(); toast((gone ? carName(gone) : 'Car') + ' removed.');
+        break;
+      case 'signout': session = false; save(); pMode = 'signin'; editDetails = editBiz = false; renderAll(); renderProfile(); toast('Signed out.'); break;
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'cMake') {
+      var mk0 = e.target.value, seen = {}, ms = (MAKES[mk0] || []).slice();
+      LISTINGS.forEach(function (l) { if (lc(l.make) === lc(mk0) && l.model) ms.push(l.model); });
+      $('#cModels').innerHTML = ms.filter(function (m) { var k = lc(m); if (seen[k]) return false; seen[k] = 1; return true; }).map(function (m) { return '<option value="' + esc(m) + '">'; }).join('');
+    }
+    if (e.target.id === 'dFitBox') { dfit = e.target.checked; renderDrawer(); }
+  });
+  function err(id, msg) { var el = document.getElementById(id); el.textContent = msg; el.hidden = !msg; return !!msg; }
+  document.addEventListener('submit', function (e) {
+    var f = e.target, id = f.id;
+    if (['fOffer', 'fContact', 'fCreate', 'fSignin', 'fDetails', 'fCar', 'fBiz', 'fReg', 'fReq'].indexOf(id) === -1) return;
+    e.preventDefault();
+    if (id === 'fOffer') {
+      var amt = Number($('#oAmt').value), s = $('#oSaid'), it = curItem;
+      s.hidden = false;
+      if (!(amt > 0)) { s.innerHTML = '<p class="err">Enter an amount in rand.</p>'; return; }
+      if (!it || !it.wa) { s.innerHTML = '<div class="ready">This is an example listing, so the offer can’t be sent.</div>'; return; }
+      var otext = 'Hi, I saw your ' + it.l.title + ' (' + it.l.ref + ') for ' + rand(it.l.price) + ' on Majimbo’s. Would you take ' + rand(amt) + ' for it?';
+      s.innerHTML = '<div class="ready"><b>Your offer of ' + rand(amt) + ' is ready.</b>' + waBtn(waUrl(it.wa, otext), 'Send offer on WhatsApp', '', 'offer-' + it.l.ref) + '</div>';
+    }
+    if (id === 'fContact') {
+      var name = $('#kName').value.trim(), ph0 = normPhone($('#kPhone').value), msg = $('#kMsg').value.trim(), topic = $('#kTopic').value;
+      if (err('kErr', !name ? 'Add your name.' : !ph0 ? 'Enter a 10-digit South African mobile number.' : !msg ? 'Tell us what you need.' : '')) return;
+      $('#kOut').innerHTML = readyBlock('Hi Majimbo’s\nTopic: ' + topic + '\nName: ' + name + '\nNumber: ' + fmtPhone(ph0) + '\n\n' + msg, 'Open WhatsApp to send', 'contact');
+      f.hidden = true;
+    }
+    if (id === 'fReg') {
+      var rn = $('#rName').value.trim(), rt = $('#rType').value, ra = $('#rArea').value, rp = $('#rPerson').value.trim(), rph = normPhone($('#rPhone').value), rs = $('#rSells').value.trim();
+      if (err('rErr', !rn ? 'Add the business name.' : !rt ? 'Choose the type of business.' : !ra ? 'Choose the area.' : !rp ? 'Add your name.' : !rph ? 'Enter a 10-digit WhatsApp number, like 082 123 4567.' : !$('#rOk').checked ? 'Tick the box to agree, so we can list your business.' : '')) return;
+      $('#rOut').innerHTML = readyBlock('New business for Majimbo’s\nBusiness: ' + rn + '\nType: ' + rt + '\nArea: ' + ra + '\nContact: ' + rp + ', ' + fmtPhone(rph) + (rs ? '\nSells: ' + rs : '') + '\nInterested in: ' + $('#rWant').value, 'Send on WhatsApp', 'register');
+      f.hidden = true;
+    }
+    if (id === 'fReq') {
+      var qp = $('#qPart').value.trim(), qm = $('#qMake').value, qmo = $('#qModel').value.trim(), qy = $('#qYear').value, qn = $('#qName').value.trim(), qa = $('#qArea').value;
+      if (err('qErr', !qp ? 'Tell us which part you need.' : !qm ? 'Choose the make of the car.' : !qn ? 'Add your name.' : !$('#qOk').checked ? 'Tick the box so we can share your request with sellers.' : '')) return;
+      $('#qOut').innerHTML = readyBlock('Part request for Majimbo’s\nPart: ' + qp + '\nCar: ' + [qy, qm, qmo].filter(Boolean).join(' ') + '\nCondition: ' + $('#qCond').value + '\nName: ' + qn + (qa ? '\nArea: ' + qa : ''), 'Send on WhatsApp', 'request');
+      f.hidden = true;
+    }
+    if (id === 'fCreate') {
+      var n = $('#nName').value.trim(), p = normPhone($('#nPhone').value), ar = $('#nArea').value, em = $('#nEmail').value.trim();
+      if (err('nErr', !n ? 'Add your full name.' : !p ? 'Enter a 10-digit South African mobile number, like 082 123 4567.' : em && !/^\S+@\S+\.\S+$/.test(em) ? 'Check the email address.' : '')) return;
+      profile = { name: n, phone: p, area: ar, email: em, vehicles: [], business: null };
+      session = true; activeCar = null; editDetails = false; editBiz = $('#nBiz').checked; readAlerts = []; store('mjb-alerts-read', readAlerts);
+      save(); renderAll(); renderProfile();
+      toast('Profile created. Welcome, ' + first(n) + '.');
+      var nx = editBiz ? $('#bName') : $('#cMake'); if (nx) { nx.focus(); nx.scrollIntoView({ block: 'center' }); }
+    }
+    if (id === 'fSignin') {
+      var sp = normPhone($('#sPhone').value);
+      if (err('sErr', !sp ? 'Enter a 10-digit South African mobile number.' : !profile || profile.phone !== sp ? 'No profile with that number is saved on this device. Create one instead.' : '')) return;
+      session = true; save(); renderAll(); renderProfile(); toast('Signed in. Welcome back, ' + first(profile.name) + '.');
+    }
+    if (id === 'fDetails') {
+      var en = $('#eName').value.trim(), ep = normPhone($('#ePhone').value), ee = $('#eEmail').value.trim();
+      if (err('eErr', !en ? 'Add your full name.' : !ep ? 'Enter a 10-digit South African mobile number.' : ee && !/^\S+@\S+\.\S+$/.test(ee) ? 'Check the email address.' : '')) return;
+      profile.name = en; profile.phone = ep; profile.email = ee; profile.area = $('#eArea').value;
+      editDetails = false; save(); renderAll(); renderProfile(); toast('Details saved.');
+    }
+    if (id === 'fCar') {
+      var mk = $('#cMake').value, md = $('#cModel').value.trim(), yr = $('#cYear').value;
+      if (err('cErr', !mk ? 'Choose the make.' : !md ? 'Type the model, like Hilux or Polo Vivo.' : !yr ? 'Choose the year.' : '')) return;
+      var known = (MAKES[mk] || []).concat(LISTINGS.filter(function (l) { return lc(l.make) === lc(mk); }).map(function (l) { return l.model; })).filter(function (m) { return lc(m) === lc(md); })[0];
+      if (known) md = known;
+      var c = { id: 'c' + Date.now(), make: mk, model: md, year: Number(yr), nick: $('#cNick').value.trim() };
+      profile.vehicles.push(c); activeCar = c.id;
+      save(); renderAll(); renderProfile();
+      var cnt = LISTINGS.filter(function (l) { return fits(l, c); }).length;
+      toast(carName(c) + ' added. ' + (cnt ? cnt + ' part' + (cnt > 1 ? 's' : '') + ' listed for it.' : 'No parts listed for it yet.'));
+      var cm = $('#cMake'); if (cm) cm.focus();
+    }
+    if (id === 'fBiz') {
+      var bn = $('#bName').value.trim(), bt = $('#bType').value, ba = $('#bArea').value, bp = normPhone($('#bPhone').value), bwRaw = $('#bWa').value.trim(), bw = normPhone(bwRaw);
+      if (err('bErr', !bn ? 'Add the business name.' : !bt ? 'Choose the type of business.' : !ba ? 'Choose the area.' : !bp ? 'Enter a 10-digit phone number for the business.' : bwRaw && !bw ? 'Check the WhatsApp number.' : '')) return;
+      var isNew = !profile.business;
+      profile.business = { name: bn, type: bt, area: ba, phone: bp, wa: bw, hours: $('#bHours').value.trim() };
+      editBiz = false; save(); renderAll(); renderProfile(); toast(isNew ? bn + ' registered.' : 'Business saved.');
+    }
+  });
+
+  // ---------- start ----------
+  // ---------- live data from the Google Sheet ----------
+  function parseCSV(text) {
+    var rows = [], row = [], cell = '', q = false, i, c;
+    text = String(text).replace(/^﻿/, '');
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    var head = (rows.shift() || []).map(function (h) { return lc(h).replace(/[^a-z0-9]/g, ''); });
+    return rows.filter(function (r) { return r.some(function (x) { return String(x).trim(); }); }).map(function (r) {
+      var o = {}; head.forEach(function (h, j) { if (h) o[h] = String(r[j] == null ? '' : r[j]).trim(); }); return o;
+    });
+  }
+  function yes(v) { return /^(y|yes|true|1|x)$/i.test(String(v || '').trim()); }
+  function num(v) { var n = parseFloat(String(v || '').replace(/[^\d.]/g, '')); return isFinite(n) ? n : 0; }
+  function condOf(v) { v = lc(v); return v.indexOf('new') === 0 ? 'new' : v.indexOf('after') === 0 ? 'after' : 'used'; }
+  function splitList(v) { return String(v || '').split(/[;|\n]/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function hidden(st) { return /^(sold|hidden|no|inactive)/i.test(String(st || '').trim()); }
+  function mapBiz(r, i) {
+    if (!r.name || (r.active && !yes(r.active))) return null;
+    var w = lc(r.wallboard);
+    return { id: 'b' + (i + 1), name: r.name, type: BIZ_IC[r.type] ? r.type : (r.type || 'Other'), line: r.description || '', services: splitList(r.services), area: r.area || '', address: r.address || '', hours: r.hours || '', phone: r.phone || '', wa: r.whatsapp || '', tier: w.indexOf('main') === 0 ? 'hero' : w.indexOf('tile') === 0 ? 'tile' : '', verified: yes(r.verified), photo: r.photo || '' };
+  }
+  function mapListing(r, i) {
+    var title = r.part || r.title;
+    if (!title || hidden(r.status)) return null;
+    var ref = r.ref || ('MJB-' + (1001 + i));
+    return { id: ref, ref: ref, title: title, cat: r.category || 'Other', make: r.make || '', model: r.model || '', y1: num(r.yearfrom), y2: num(r.yearto), cond: condOf(r.condition), price: num(r.price), neg: yes(r.negotiable), seller: r.seller || 'Private seller', sellerWa: r.sellerwhatsapp || '', area: r.area || '', note: r.notes || '', featured: yes(r.featured), photo: r.photo || '', order: i };
+  }
+  function mapVehicle(r, i) {
+    if (!r.title || hidden(r.status)) return null;
+    return { id: 'v' + (i + 1), title: r.title, price: num(r.price), km: num(r.mileage), gear: r.gearbox || '', fuel: r.fuel || '', hist: r.servicehistory || '', area: r.area || '', dealer: r.dealer || '', photo: r.photo || '' };
+  }
+  function getCSV(url) { return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(parseCSV); }
+  function loadData() {
+    var jobs = [['businesses', mapBiz], ['listings', mapListing], ['vehicles', mapVehicle]].filter(function (j) { return CFG.sheets[j[0]]; });
+    if (!jobs.length) { afterData(); return; }
+    Promise.all(jobs.map(function (j) {
+      return getCSV(CFG.sheets[j[0]]).then(function (rows) { return [j[0], rows.map(j[1]).filter(Boolean)]; }, function () { return [j[0], null]; });
+    })).then(function (res) {
+      var got = {}, ok = 0;
+      res.forEach(function (r) { if (r[1]) { got[r[0]] = r[1]; ok++; } });
+      loading = false;
+      if (ok) { REAL = true; BIZ = got.businesses || []; LISTINGS = got.listings || []; VEHICLES = got.vehicles || []; }
+      loadFailed = ok < res.length;
+      afterData();
+    });
+  }
+  function afterData() {
+    LISTINGS.forEach(function (l) { var b = bizByName(l.seller); if (b) { l.biz = b; if (!l.area) l.area = b.area; } });
+    renderNotice(); renderWall(); renderFeatured(); renderAll(); openFromHash();
+  }
+  function renderNotice() {
+    var n = $('#notice');
+    if (loading) n.textContent = 'Loading the latest listings…';
+    else if (loadFailed) n.textContent = 'Some listings didn’t load. Check your connection and refresh the page.';
+    else if (REAL) n.textContent = CFG.pilotNotice || 'Pilot: we’re starting in Lenasia and surrounds. Spotted a problem or a wrong listing? Tell us.';
+    else if (BIZ.length) n.textContent = 'Preview: the businesses and parts shown are examples until real listings are added.';
+    else n.textContent = 'We’re adding our first businesses and parts. Check back soon.';
+  }
+  function setLine(id, text, href) {
+    var el = document.getElementById(id); if (!el || !text) return;
+    el.classList.remove('ph-val');
+    el.innerHTML = href ? '<a href="' + esc(href) + '"' + (/^https/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(text) + '</a>' : esc(text);
+  }
+  function renderSupport() {
+    var call = normPhone(CFG.carePhone), wa = normPhone(CFG.careWhatsApp || CFG.carePhone);
+    setLine('careCall', call ? fmtPhone(call) : '', call ? 'tel:+27' + call.slice(1) : '');
+    setLine('careWa', wa ? fmtPhone(wa) : '', wa ? careWaUrl('Hi Majimbo’s, ') : '');
+    setLine('careEmail', CFG.careEmail || '', CFG.careEmail ? 'mailto:' + CFG.careEmail : '');
+    setLine('careHours', CFG.careHours || '');
+    if (call || wa || CFG.careEmail) $('#careNote').hidden = true;
+  }
+  function openFromHash() {
+    var h = decodeURIComponent((location.hash || '').slice(1));
+    if (h.indexOf('item-') === 0) { var l = LISTINGS.filter(function (x) { return x.ref === h.slice(5); })[0]; if (l && !modal.open) openItem(l.id); }
+    else if (h === 'register') openRegister();
+    else if (h === 'request') openRequest();
+  }
+  window.addEventListener('hashchange', openFromHash);
+  if (CFG.goatcounter) {
+    var gs = document.createElement('script'); gs.async = true; gs.src = 'https://gc.zgo.at/count.js';
+    gs.setAttribute('data-goatcounter', 'https://' + CFG.goatcounter + '.goatcounter.com/count');
+    document.head.appendChild(gs);
+  }
+
+  // ---------- start ----------
+  renderHeader(); renderNotice(); renderSupport(); renderWall(); renderGarage(); renderFeatured(); renderTips(false); renderBadge(); loadData();
+})();
+</script>
+</body>
+</html>
