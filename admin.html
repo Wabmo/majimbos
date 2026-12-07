@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin · Majimbo's</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='14' width='58' height='36' rx='7' fill='white' stroke='%230D2350' stroke-width='5'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-weight='700' font-size='21' text-anchor='middle' fill='%230D2350'%3EMJB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <div class="actions"><a class="plate" href="./" aria-label="Majimbo's home"><span class="bolt"></span><b>MAJIMBO'S</b><span class="bolt"></span></a><b style="font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Admin</b></div>
+  <nav id="nav"></nav>
+</div></header>
+<main class="wrap" id="main"><p class="muted">Loading…</p></main>
+<dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="db.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DB = window.MJB_DB, L = DB.lists;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function opts(items, sel, first) { return (first ? '<option value="">' + esc(first) + '</option>' : '') + items.map(function (i) { var v = Array.isArray(i) ? i[0] : i, t = Array.isArray(i) ? i[1] : i; return '<option value="' + esc(v) + '"' + (String(v) === String(sel == null ? '' : sel) ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join(''); }
+  function rand(n) { return 'R' + Number(n || 0).toLocaleString('en-ZA', { maximumFractionDigits: 0 }).replace(/,/g, ' '); }
+  function normPhone(p) { var d = String(p || '').replace(/\D/g, ''); if (d.length === 11 && d.indexOf('27') === 0) d = '0' + d.slice(2); return /^0\d{9}$/.test(d) ? d : ''; }
+  function fmtPhone(p) { var d = normPhone(p); return d ? d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6) : String(p || ''); }
+  function waLink(p, text) { var d = normPhone(p); return d ? 'https://wa.me/27' + d.slice(1) + (text ? '?text=' + encodeURIComponent(text) : '') : ''; }
+  function when(d) { try { return new Date(d).toLocaleString('en-ZA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+  var toastT; function toast(t) { var el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 3800); }
+  function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+  function chip(st) { var t = String(st); return '<span class="status st-' + esc(t.split(' ').pop()) + '">' + esc(t.charAt(0).toUpperCase() + t.slice(1)) + '</span>'; }
+  var COND = { 'new': 'New', used: 'Used original', after: 'Aftermarket' };
+  var dlg = $('#dlg');
+  function openDlg(html) { $('#dlgIn').innerHTML = html; if (!dlg.open) dlg.showModal(); var f = $('#dlgIn input, #dlgIn textarea, #dlgIn select'); if (f) f.focus(); }
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+
+  if (!DB.on) { $('#main').innerHTML = '<div class="card narrow"><h2>Accounts are not switched on yet</h2><p class="muted">Add the Supabase details to config.js first.</p></div>'; return; }
+
+  var view = (location.hash || '').slice(1) || 'queue';
+  var data = { counts: {}, businesses: [], listings: [], vehicles: [], ratings: [], reports: [], people: {}, admins: [], checks: [] };
+  var filt = { q: '', st: '' };
+
+  async function q(p) { var r = await p; if (r.error) throw r.error; return r.data; }
+  async function people(ids) {
+    ids = ids.filter(function (x, i, a) { return x && a.indexOf(x) === i && !data.people[x]; });
+    if (!ids.length) return;
+    var r = await Promise.all([q(DB.sb.from('profiles').select('*').in('id', ids)), q(DB.sb.from('profile_private').select('id,email,phone').in('id', ids))]);
+    r[0].forEach(function (p) { data.people[p.id] = p; });
+    r[1].forEach(function (p) { if (data.people[p.id]) { data.people[p.id].email = p.email; data.people[p.id].phone = p.phone; } });
+  }
+  async function load() {
+    var r = await Promise.all([
+      q(DB.sb.rpc('admin_counts')),
+      q(DB.sb.from('businesses').select('*').order('id', { ascending: false })),
+      q(DB.sb.from('listings').select('*').order('id', { ascending: false }).limit(3000)),
+      q(DB.sb.from('vehicles').select('*').order('id', { ascending: false }).limit(1000)),
+      q(DB.sb.from('ratings').select('*').order('id', { ascending: false }).limit(1000)),
+      q(DB.sb.from('reports').select('*').order('id', { ascending: false }).limit(500)),
+      q(DB.sb.rpc('list_admins')),
+      q(DB.sb.from('checks').select('*').order('id', { ascending: false }).limit(2000))
+    ]);
+    data.counts = r[0] || {}; data.businesses = r[1]; data.listings = r[2]; data.vehicles = r[3]; data.ratings = r[4]; data.reports = r[5]; data.admins = r[6]; data.checks = r[7];
+    data.people = {};
+    await people([].concat(r[1].map(function (x) { return x.owner_id; }), r[2].map(function (x) { return x.owner_id; }), r[3].map(function (x) { return x.owner_id; }), r[4].map(function (x) { return x.seller_id; }), r[4].map(function (x) { return x.rater_id; }), r[5].map(function (x) { return x.seller_id; })));
+  }
+  function biz(id) { return data.businesses.filter(function (b) { return b.id === id; })[0]; }
+  function person(id) { return data.people[id] || {}; }
+
+  function nav() {
+    var c = data.counts || {};
+    var tabs = [['queue', 'To approve', (c.listings || 0) + (c.vehicles || 0) + (c.businesses || 0) + (c.ratings || 0)], ['listings', 'Listings'], ['businesses', 'Businesses'], ['sellers', 'Private sellers'], ['ratings', 'Ratings', c.ratings], ['reports', 'Reports', c.reports], ['add', 'Add listing'], ['admins', 'Admins']];
+    $('#nav').innerHTML = '<a class="btn line sm" href="account.html">My account</a><button class="btn line sm" type="button" data-act="signout">Sign out</button>';
+    return '<div class="seg" role="tablist" style="margin-bottom:16px">' + tabs.map(function (t) { return '<button type="button" data-act="view" data-v="' + t[0] + '" aria-pressed="' + (view === t[0]) + '">' + esc(t[1]) + (t[2] ? '<span class="count">' + t[2] + '</span>' : '') + '</button>'; }).join('') + '</div>';
+  }
+
+  // ---------- rows ----------
+  function thumb(path) { return '<div class="thumb">' + (path ? '<img src="' + esc(DB.photoUrl(path)) + '" alt="" loading="lazy">' : 'No photo') + '</div>'; }
+  function sellerLine(ownerId, bizId) {
+    if (bizId) { var b = biz(bizId) || {}; return '<span>' + esc(b.name || 'Business #' + bizId) + ' ' + (b.status && b.status !== 'approved' ? chip('business ' + b.status) : '') + (b.verified ? ' ✓ verified' : '') + '</span>'; }
+    var p = person(ownerId), t = DB.trust(p);
+    return '<span>Private: ' + esc(p.full_name || '?') + ' · trust ' + t.score + '/100' + (p.status && p.status !== 'active' ? ' ' + chip(p.status) : '') + '</span>';
+  }
+  function listingRow(l, kind) {
+    kind = kind || 'listing';
+    var isV = kind === 'vehicle', p = person(l.owner_id);
+    var title = isV ? l.title : l.part;
+    var meta = isV ? [rand(l.price), l.mileage ? Number(l.mileage).toLocaleString('en-ZA') + ' km' : '', l.gearbox, l.fuel] : [l.ref, [l.year_from && l.year_to ? l.year_from + '–' + l.year_to : l.year_from, l.make, l.model].filter(Boolean).join(' '), COND[l.condition], rand(l.price) + (l.negotiable ? ' neg.' : ''), l.category];
+    var contact = l.whatsapp || p.phone;
+    var acts = '';
+    if (l.status !== 'approved') acts += '<button class="btn good sm" type="button" data-act="approve" data-k="' + kind + '" data-id="' + l.id + '">Approve</button>';
+    if (l.status === 'pending' || l.status === 'approved') acts += '<button class="btn bad sm" type="button" data-act="reject" data-k="' + kind + '" data-id="' + l.id + '">' + (l.status === 'approved' ? 'Take down' : 'Reject') + '</button>';
+    acts += '<button class="btn line sm" type="button" data-act="editItem" data-k="' + kind + '" data-id="' + l.id + '">Edit</button>';
+    acts += '<button class="btn line sm" type="button" data-act="feature" data-k="' + kind + '" data-id="' + l.id + '">' + (l.featured ? 'Unfeature' : 'Feature') + '</button>';
+    if (contact) acts += '<a class="btn line sm" target="_blank" rel="noopener" href="' + esc(waLink(contact, 'Hi, this is Majimbo’s about your listing: ' + title + (l.ref ? ' (' + l.ref + ')' : '') + '. ')) + '">WhatsApp</a>';
+    acts += '<button class="btn bad sm" type="button" data-act="delItem" data-k="' + kind + '" data-id="' + l.id + '">Delete</button>';
+    return '<div class="row">' + thumb(l.photos[0]) + '<div><h3>' + esc(title) + ' ' + chip(l.status) + (l.featured ? ' <span class="status st-approved">featured</span>' : '') + '</h3>' +
+      '<div class="meta">' + meta.filter(Boolean).map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + '</div>' +
+      '<div class="meta">' + sellerLine(l.owner_id, l.business_id) + '<span>' + esc(l.area || '') + '</span><span>Posted ' + esc(when(l.created_at)) + '</span>' + (l.photos.length > 1 ? '<span>' + l.photos.length + ' photos</span>' : '') + '</div>' +
+      (l.source ? '<div class="meta"><span>From: ' + esc(l.source) + '</span>' + (l.part_number ? '<span>Part no. ' + esc(l.part_number) + '</span>' : '') + '</div>' : '') +
+      (l.notes ? '<p class="small" style="margin-top:4px">' + esc(l.notes) + '</p>' : '') +
+      (l.review_note ? '<p class="note small" style="margin-top:6px">Note to seller: ' + esc(l.review_note) + '</p>' : '') + '</div>' +
+      '<div class="side">' + acts + '</div></div>';
+  }
+  function bizRow(b) {
+    var p = person(b.owner_id);
+    var acts = '';
+    if (b.status !== 'approved') acts += '<button class="btn good sm" type="button" data-act="bizst" data-st="approved" data-id="' + b.id + '">Approve</button>';
+    if (b.status === 'approved' && b.needs_review) acts += '<button class="btn good sm" type="button" data-act="bizok" data-id="' + b.id + '">Changes OK</button>';
+    if (b.status === 'pending') acts += '<button class="btn bad sm" type="button" data-act="bizst" data-st="rejected" data-id="' + b.id + '">Reject</button>';
+    if (b.status === 'approved') acts += '<button class="btn bad sm" type="button" data-act="bizst" data-st="suspended" data-id="' + b.id + '">Suspend</button>';
+    acts += '<button class="btn line sm" type="button" data-act="verify" data-id="' + b.id + '">' + (b.verified ? 'Remove Verified' : 'Mark Verified') + '</button>';
+    acts += '<button class="btn line sm" type="button" data-act="bizmore" data-id="' + b.id + '">Edit, wallboard, notes</button>';
+    var phone = b.whatsapp || b.phone;
+    if (phone) acts += '<a class="btn line sm" target="_blank" rel="noopener" href="' + esc(waLink(phone, 'Hi ' + b.name + ', this is Majimbo’s. ')) + '">WhatsApp</a>';
+    var n = data.listings.filter(function (l) { return l.business_id === b.id; }).length;
+    var notes = data.checks.filter(function (c) { return c.business_id === b.id; });
+    return '<div class="row">' + thumb(b.photo) + '<div><h3>' + esc(b.name) + ' ' + chip(b.status) + (b.verified ? ' <span class="status st-verified">verified</span>' : '') + (b.needs_review && b.status === 'approved' ? ' <span class="status st-pending">changed</span>' : '') + (b.wallboard ? ' <span class="status st-approved">wallboard ' + esc(b.wallboard) + '</span>' : '') + '</h3>' +
+      '<div class="meta"><span>' + esc(b.type) + '</span><span>' + esc([b.address, b.area].filter(Boolean).join(', ')) + '</span><span>' + esc(fmtPhone(b.phone)) + '</span>' + (b.whatsapp ? '<span>WA ' + esc(fmtPhone(b.whatsapp)) + '</span>' : '') + '<span>' + n + ' listings</span></div>' +
+      '<div class="meta"><span>Owner: ' + esc(p.full_name || '—') + ' ' + esc(p.email || '') + '</span><span>Since ' + esc(when(b.created_at)) + '</span></div>' +
+      (b.description ? '<p class="small" style="margin-top:4px">' + esc(b.description) + '</p>' : '') +
+      (notes.length ? '<p class="note small" style="margin-top:6px"><b>Checks:</b> ' + notes.slice(0, 3).map(function (c) { return esc(c.note) + ' <span class="muted">(' + esc(when(c.created_at)) + ')</span>'; }).join('<br>') + '</p>' : '') + '</div>' +
+      '<div class="side">' + acts + '</div></div>';
+  }
+  function ratingRow(r) {
+    var s = person(r.seller_id), by = person(r.rater_id);
+    var deal = { bought: 'Bought the part', met: 'Met, didn’t buy', no_show: 'Seller didn’t show', chat: 'Only chatted' }[r.deal];
+    return '<div class="row"><div class="thumb" style="font-size:20px">' + r.stars + '★</div><div><h3>' + esc(s.full_name || '?') + ' ' + chip(r.status) + '</h3>' +
+      '<div class="meta"><span>' + esc(deal) + '</span><span>By ' + esc(by.full_name || '?') + ' ' + esc(by.email || '') + '</span><span>' + esc(when(r.created_at)) + '</span>' + (r.listing_id ? '<span>MJB-' + r.listing_id + '</span>' : '') + '</div>' +
+      (r.comment ? '<p class="small" style="margin-top:4px">“' + esc(r.comment) + '”</p>' : '') + '</div>' +
+      '<div class="side">' + (r.status !== 'approved' ? '<button class="btn good sm" type="button" data-act="rate" data-st="approved" data-id="' + r.id + '">Approve</button>' : '') + (r.status !== 'rejected' ? '<button class="btn bad sm" type="button" data-act="rate" data-st="rejected" data-id="' + r.id + '">Reject</button>' : '') + '</div></div>';
+  }
+
+  // ---------- views ----------
+  function queueView() {
+    var pb = data.businesses.filter(function (b) { return b.status === 'pending' || b.needs_review; });
+    var pl = data.listings.filter(function (l) { return l.status === 'pending'; });
+    var pv = data.vehicles.filter(function (v) { return v.status === 'pending'; });
+    var pr = data.ratings.filter(function (r) { return r.status === 'pending'; });
+    var c = data.counts || {};
+    var h = '<div class="stats" style="margin-bottom:18px">' +
+      [['Businesses', pb.length, 'businesses'], ['Parts', pl.length, 'listings'], ['Vehicles', pv.length, 'listings'], ['Ratings', pr.length, 'ratings'], ['Open reports', c.reports || 0, 'reports']].map(function (s) { return '<button class="stat" type="button" data-act="view" data-v="' + s[2] + '"><b>' + s[1] + '</b><span>' + s[0] + ' to check</span></button>'; }).join('') + '</div>';
+    if (!pb.length && !pl.length && !pv.length && !pr.length) return h + '<div class="empty">Nothing waiting. Nice work.</div>';
+    if (pb.length) h += '<h2 style="font-size:18px;margin:6px 0 10px">Businesses</h2><div class="rows">' + pb.map(bizRow).join('') + '</div>';
+    if (pl.length) h += '<div class="head" style="margin:18px 0 10px"><h2 style="font-size:18px">Parts</h2>' + (pl.length > 1 ? '<button class="btn line sm" type="button" data-act="approveAll">Approve all ' + pl.length + ' parts from approved businesses and trusted sellers</button>' : '') + '</div><div class="rows">' + pl.map(function (l) { return listingRow(l); }).join('') + '</div>';
+    if (pv.length) h += '<h2 style="font-size:18px;margin:18px 0 10px">Vehicles</h2><div class="rows">' + pv.map(function (v) { return listingRow(v, 'vehicle'); }).join('') + '</div>';
+    if (pr.length) h += '<h2 style="font-size:18px;margin:18px 0 10px">Ratings</h2><div class="rows">' + pr.map(ratingRow).join('') + '</div>';
+    return h;
+  }
+  function match(txt) { return !filt.q || txt.toLowerCase().indexOf(filt.q.toLowerCase()) !== -1; }
+  function filters(states) { return '<div class="filters"><input type="search" id="fq" placeholder="Search" value="' + esc(filt.q) + '"><select id="fst">' + opts(states, filt.st, 'All statuses') + '</select></div>'; }
+  function listingsView() {
+    var all = data.listings.map(function (l) { return { r: l, k: 'listing', t: [l.ref, l.part, l.make, l.model, l.category, (biz(l.business_id) || {}).name, person(l.owner_id).full_name].join(' ') }; })
+      .concat(data.vehicles.map(function (v) { return { r: v, k: 'vehicle', t: [v.title, (biz(v.business_id) || {}).name].join(' ') }; }))
+      .filter(function (x) { return (!filt.st || x.r.status === filt.st) && match(x.t); });
+    return filters(['pending', 'approved', 'rejected', 'sold', 'hidden']) + '<p class="muted small" style="margin-bottom:10px">' + all.length + ' shown</p>' +
+      (all.length ? '<div class="rows">' + all.slice(0, 200).map(function (x) { return listingRow(x.r, x.k); }).join('') + '</div>' : '<div class="empty">No listings match.</div>');
+  }
+  function businessesView() {
+    var all = data.businesses.filter(function (b) { return (!filt.st || b.status === filt.st) && match([b.name, b.type, b.area, b.address, person(b.owner_id).email].join(' ')); });
+    return '<div class="head"><p class="muted small">' + all.length + ' shown. Walk-in shops without an account: add them yourself, then hand them over once they sign up.</p><button class="btn sm" type="button" data-act="newbiz">Add a business</button></div>' + filters(['pending', 'approved', 'rejected', 'suspended']) +
+      (all.length ? '<div class="rows">' + all.map(bizRow).join('') + '</div>' : '<div class="empty">No businesses match.</div>');
+  }
+  function sellersView() {
+    var ids = data.listings.filter(function (l) { return !l.business_id; }).map(function (l) { return l.owner_id; });
+    ids = ids.filter(function (x, i, a) { return a.indexOf(x) === i; });
+    var all = ids.map(person).filter(function (p) { return p.id && match([p.full_name, p.email, p.phone, p.area].join(' ')) && (!filt.st || p.status === filt.st); });
+    return filters(['active', 'watch', 'suspended']) + '<p class="muted small" style="margin-bottom:10px">People who have posted as private sellers. Tick what you have checked; it raises their trust rating.</p>' +
+      (all.length ? '<div class="rows">' + all.map(function (p) {
+        var t = DB.trust(p), n = data.listings.filter(function (l) { return l.owner_id === p.id && !l.business_id; });
+        var notes = data.checks.filter(function (c) { return c.profile_id === p.id; });
+        return '<div class="row">' + thumb(p.photo) + '<div><h3>' + esc(p.full_name || '?') + ' ' + chip(p.status) + '</h3>' +
+          '<div class="meta"><span>Trust ' + t.score + '/100</span><span>' + (p.reviews ? Number(p.rating).toFixed(1) + '★ from ' + p.reviews : 'No ratings') + '</span><span>' + p.sales + ' sales</span><span>' + n.length + ' listings</span></div>' +
+          '<div class="meta"><span>' + esc(p.email || '') + '</span><span>' + esc(fmtPhone(p.phone)) + '</span><span>' + esc(p.area || '') + '</span></div>' +
+          '<div class="actions" style="margin-top:8px">' + [['phone_ok', 'Phone confirmed'], ['id_ok', 'ID checked'], ['addr_ok', 'Address confirmed']].map(function (c) { return '<label class="check small"><input type="checkbox" data-act="trust" data-f="' + c[0] + '" data-id="' + p.id + '"' + (p[c[0]] ? ' checked' : '') + '> ' + c[1] + '</label>'; }).join('') + '</div>' +
+          (notes.length ? '<p class="note small" style="margin-top:6px"><b>Checks:</b> ' + notes.slice(0, 3).map(function (c) { return esc(c.note) + ' <span class="muted">(' + esc(when(c.created_at)) + ')</span>'; }).join('<br>') + '</p>' : '') + '</div>' +
+          '<div class="side"><select data-act="pstatus" data-id="' + p.id + '" aria-label="Status for ' + esc(p.full_name) + '">' + opts([['active', 'Active'], ['watch', 'Under review'], ['suspended', 'Suspended']], p.status) + '</select>' +
+          '<button class="btn line sm" type="button" data-act="note" data-p="' + p.id + '">Add check note</button>' + (p.phone ? '<a class="btn line sm" target="_blank" rel="noopener" href="' + esc(waLink(p.phone, 'Hi ' + (p.full_name || '') + ', this is Majimbo’s. ')) + '">WhatsApp</a>' : '') + '</div></div>';
+      }).join('') + '</div>' : '<div class="empty">No private sellers yet.</div>');
+  }
+  function ratingsView() {
+    var all = data.ratings.filter(function (r) { return !filt.st || r.status === filt.st; });
+    return filters(['pending', 'approved', 'rejected']) + '<p class="muted small" style="margin-bottom:10px">Only approved ratings count towards a seller’s trust rating. Reject ratings that look fake or aren’t about a real deal.</p>' + (all.length ? '<div class="rows">' + all.map(ratingRow).join('') + '</div>' : '<div class="empty">No ratings yet.</div>');
+  }
+  function reportsView() {
+    var all = data.reports.filter(function (r) { return (filt.st ? r.status === filt.st : r.status === 'open'); });
+    return filters(['open', 'closed']) + (all.length ? '<table><thead><tr><th>When</th><th>About</th><th>Reason</th><th>Details</th><th></th></tr></thead><tbody>' + all.map(function (r) {
+      var about = r.listing_id ? 'MJB-' + r.listing_id : r.business_id ? (biz(r.business_id) || {}).name : r.seller_id ? person(r.seller_id).full_name : '—';
+      return '<tr><td>' + esc(when(r.created_at)) + '</td><td>' + esc(about) + '</td><td>' + esc(r.reason) + '</td><td>' + esc(r.details) + (r.contact ? '<br><span class="muted">Contact: ' + esc(r.contact) + '</span>' : '') + '</td><td>' + (r.status === 'open' ? '<button class="btn line sm" type="button" data-act="closeReport" data-id="' + r.id + '">Close</button>' : chip('closed')) + '</td></tr>';
+    }).join('') + '</tbody></table>' : '<div class="empty">No ' + (filt.st || 'open') + ' reports.</div>');
+  }
+  function adminsView() {
+    return '<div class="card"><h2>Admins</h2><p class="muted small" style="margin-bottom:12px">Admins can approve, edit and delete everything, and add or remove other admins. Only add people you trust completely. They need an account first.</p>' +
+      '<table><thead><tr><th>Name</th><th>Email</th><th>Since</th><th></th></tr></thead><tbody>' + data.admins.map(function (a) { return '<tr><td>' + esc(a.full_name) + '</td><td>' + esc(a.email) + '</td><td>' + esc(when(a.created_at)) + '</td><td>' + (a.user_id === DB.state.user.id ? '<span class="muted small">You</span>' : '<button class="btn bad sm" type="button" data-act="rmAdmin" data-id="' + a.user_id + '">Remove</button>') + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<form class="form" id="fAdmin" novalidate style="margin-top:14px"><div class="field"><label for="admEmail">Add an admin by email</label><input type="email" id="admEmail"></div><div class="field" style="justify-content:flex-end"><button class="btn" type="submit">Add admin</button></div><p class="err full" id="admErr" hidden></p></form></div>';
+  }
+  function itemForm(l, kind) {
+    l = l || {}; var isV = kind === 'vehicle';
+    var bizOpts = data.businesses.filter(function (b) { return b.status === 'approved' || b.id === l.business_id; }).map(function (b) { return [String(b.id), b.name]; });
+    if (isV) return '<form class="form" id="fItem" data-k="vehicle" data-id="' + esc(l.id || '') + '" novalidate>' +
+      '<div class="field full"><label for="iBiz">Business</label><select id="iBiz">' + opts(bizOpts, l.business_id ? String(l.business_id) : '', 'Choose') + '</select></div>' +
+      '<div class="field full"><label for="iTitle">Title</label><input type="text" id="iTitle" value="' + esc(l.title) + '"></div>' +
+      '<div class="field"><label for="iPrice">Price (R)</label><input type="number" id="iPrice" value="' + esc(l.price) + '"></div>' +
+      '<div class="field"><label for="iKm">Mileage</label><input type="number" id="iKm" value="' + esc(l.mileage) + '"></div>' +
+      '<div class="field"><label for="iGear">Gearbox</label><select id="iGear">' + opts(['Manual', 'Automatic'], l.gearbox, '—') + '</select></div>' +
+      '<div class="field"><label for="iFuel">Fuel</label><select id="iFuel">' + opts(['Petrol', 'Diesel', 'Hybrid', 'Electric'], l.fuel, '—') + '</select></div>' +
+      '<div class="field"><label for="iHist">Service history</label><select id="iHist">' + opts(['Full', 'Partial', 'None'], l.service_history, '—') + '</select></div>' +
+      '<div class="field"><label for="iArea">Area</label><select id="iArea">' + opts(L.areas, l.area, '—') + '</select></div>' +
+      '<div class="field full"><label for="iNotes">Notes</label><textarea id="iNotes" rows="2">' + esc(l.notes) + '</textarea></div>' +
+      photoField(l) + '<p class="err full" id="iErr" hidden></p><div class="full actions"><button class="btn" type="submit">' + (l.id ? 'Save' : 'Add and publish') + '</button><button class="btn line" type="button" data-act="close">Cancel</button></div></form>';
+    return '<form class="form" id="fItem" data-k="listing" data-id="' + esc(l.id || '') + '" novalidate>' +
+      (l.id && !l.business_id ? '<p class="full muted small">Private seller listing</p>' : '<div class="field full"><label for="iBiz">Business</label><select id="iBiz">' + opts(bizOpts, l.business_id ? String(l.business_id) : '', 'Choose') + '</select></div>') +
+      '<div class="field full"><label for="iPart">Part</label><input type="text" id="iPart" value="' + esc(l.part) + '"></div>' +
+      '<div class="field"><label for="iCat">Category</label><select id="iCat">' + opts(L.categories, l.category, 'Choose') + '</select></div>' +
+      '<div class="field"><label for="iCond">Condition</label><select id="iCond">' + opts(L.conditions, l.condition || 'used') + '</select></div>' +
+      '<div class="field"><label for="iMake">Make</label><select id="iMake">' + opts(L.makes, l.make, 'Choose') + '</select></div>' +
+      '<div class="field"><label for="iModel">Model</label><input type="text" id="iModel" value="' + esc(l.model) + '"></div>' +
+      '<div class="field"><label for="iY1">Year from</label><input type="number" id="iY1" value="' + esc(l.year_from || '') + '"></div>' +
+      '<div class="field"><label for="iY2">Year to</label><input type="number" id="iY2" value="' + esc(l.year_to || '') + '"></div>' +
+      '<div class="field"><label for="iPrice">Price (R)</label><input type="number" id="iPrice" value="' + esc(l.price) + '"></div>' +
+      '<div class="field"><label for="iNeg">Price</label><select id="iNeg">' + opts([['yes', 'Open to offers'], ['no', 'Fixed']], l.negotiable === false ? 'no' : 'yes') + '</select></div>' +
+      '<div class="field"><label for="iPno">Part number</label><input type="text" id="iPno" value="' + esc(l.part_number) + '"></div>' +
+      '<div class="field"><label for="iArea">Area</label><select id="iArea">' + opts(L.areas, l.area, '—') + '</select></div>' +
+      '<div class="field"><label for="iWa">WhatsApp for buyers</label><input type="tel" id="iWa" value="' + esc(fmtPhone(l.whatsapp)) + '"></div>' +
+      '<div class="field"><label for="iSrc">Source</label><select id="iSrc">' + opts(L.sources, l.source, '—') + '</select></div>' +
+      '<div class="field full"><label for="iNotes">Notes</label><textarea id="iNotes" rows="2">' + esc(l.notes) + '</textarea></div>' +
+      photoField(l) +
+      '<label class="check full"><input type="checkbox" id="iFeat"' + (l.featured ? ' checked' : '') + '> Featured on the homepage</label>' +
+      '<p class="err full" id="iErr" hidden></p><div class="full actions"><button class="btn" type="submit">' + (l.id ? 'Save' : 'Add and publish') + '</button>' + (l.id ? '<button class="btn line" type="button" data-act="close">Cancel</button>' : '') + '</div></form>';
+  }
+  var formPhotos = [];
+  function photoField() {
+    return '<div class="field full"><span class="lab">Photos</span><div class="photos" id="photos">' + formPhotos.map(function (p, i) { return '<div class="ph"><img src="' + esc(DB.photoUrl(p)) + '" alt=""><button type="button" data-act="rmphoto" data-i="' + i + '" aria-label="Remove photo">×</button></div>'; }).join('') +
+      (formPhotos.length < 6 ? '<label class="add-photo">+ Add photo<input type="file" id="pFile" accept="image/*" multiple></label>' : '') + '</div><p class="hint" id="pUp" hidden>Uploading…</p></div>';
+  }
+  function addView() {
+    formPhotos = [];
+    return '<div class="card"><h2>Add a listing for a business</h2><p class="muted small" style="margin-bottom:12px">For shops that send you their stock. Listings you add here go live straight away. Add the business first under Businesses if it isn’t there.</p>' + itemForm(null, 'listing') + '</div>';
+  }
+
+  function render() {
+    var body = { queue: queueView, listings: listingsView, businesses: businessesView, sellers: sellersView, ratings: ratingsView, reports: reportsView, admins: adminsView, add: addView }[view] || queueView;
+    $('#main').innerHTML = nav() + body();
+  }
+  async function reload() { await load(); render(); }
+
+  // ---------- actions ----------
+  function table(k) { return k === 'vehicle' ? 'vehicles' : 'listings'; }
+  function item(k, id) { return (k === 'vehicle' ? data.vehicles : data.listings).filter(function (x) { return x.id === id; })[0]; }
+  async function upd(tbl, id, row, msg) {
+    var r = await DB.sb.from(tbl).update(row).eq('id', id);
+    if (r.error) { toast(DB.friendly(r.error)); return false; }
+    if (msg) toast(msg);
+    await reload(); return true;
+  }
+  document.addEventListener('click', async function (e) {
+    var t = e.target.closest('[data-act]'); if (!t || t.tagName === 'SELECT' || t.type === 'checkbox') return;
+    var a = t.dataset.act, k = t.dataset.k, id = t.dataset.id && /^\d+$/.test(t.dataset.id) ? Number(t.dataset.id) : t.dataset.id;
+    try {
+      if (a === 'view') { view = t.dataset.v; filt = { q: '', st: view === 'listings' && t.closest('.stat') ? 'pending' : '' }; history.replaceState(null, '', '#' + view); render(); window.scrollTo(0, 0); }
+      else if (a === 'signout') { await DB.signOut(); location.href = './'; }
+      else if (a === 'close') { var d = t.closest('dialog'); if (d) d.close(); else { view = 'queue'; render(); } }
+      else if (a === 'approve') await upd(table(k), id, { status: 'approved', review_note: '' }, 'Approved and live.');
+      else if (a === 'reject') {
+        var it = item(k, id);
+        openDlg('<h2>' + (it.status === 'approved' ? 'Take down' : 'Reject') + ' this listing?</h2><p class="muted small">The seller sees your message in My listings. Be specific so they can fix it.</p>' +
+          '<form class="form" id="fReject" data-k="' + k + '" data-id="' + id + '" novalidate><div class="field full"><label for="rjNote">Message to the seller</label><select id="rjPick">' + opts(['Please add a clear photo of the actual part.', 'Please add which years and models it fits.', 'The price looks wrong. Please check it.', 'We couldn’t confirm where this part came from.', 'This item isn’t allowed on Majimbo’s.', 'Duplicate listing.'], '', 'Pick a reason or write your own') + '</select><textarea id="rjNote" rows="3" maxlength="300" style="margin-top:6px"></textarea></div><div class="full actions"><button class="btn bad" type="submit">' + (it.status === 'approved' ? 'Take down' : 'Reject') + '</button><button class="btn line" type="button" data-act="close">Cancel</button></div></form>');
+      }
+      else if (a === 'feature') { var fi = item(k, id); await upd(table(k), id, { featured: !fi.featured }, fi.featured ? 'Removed from featured.' : 'Featured on the homepage.'); }
+      else if (a === 'delItem') { if (confirm('Delete this listing for good? This can’t be undone.')) { var dr = await DB.sb.from(table(k)).delete().eq('id', id); if (dr.error) toast(DB.friendly(dr.error)); else { toast('Deleted.'); await reload(); } } }
+      else if (a === 'editItem') { var ei = item(k, id); formPhotos = ei.photos.slice(); openDlg('<h2>Edit ' + esc(ei.ref || ei.title) + '</h2>' + itemForm(ei, k)); }
+      else if (a === 'approveAll') {
+        var ok = data.listings.filter(function (l) {
+          if (l.status !== 'pending') return false;
+          if (l.business_id) { var b = biz(l.business_id); return b && b.status === 'approved'; }
+          var p = person(l.owner_id); return p.status === 'active' && DB.trust(p).score >= 60;
+        });
+        if (!ok.length) return toast('None qualify: only parts from approved businesses or sellers with trust 60+ are bulk approved.');
+        if (!confirm('Approve ' + ok.length + ' parts? Check the photos first.')) return;
+        var ar = await DB.sb.from('listings').update({ status: 'approved', review_note: '' }).in('id', ok.map(function (l) { return l.id; }));
+        if (ar.error) toast(DB.friendly(ar.error)); else { toast(ok.length + ' parts approved.'); await reload(); }
+      }
+      else if (a === 'bizst') {
+        var st = t.dataset.st;
+        if (st === 'approved') await upd('businesses', id, { status: 'approved', review_note: '' }, 'Business approved. Its approved listings are now live.');
+        else openDlg('<h2>' + (st === 'rejected' ? 'Reject' : 'Suspend') + ' this business?</h2><p class="muted small">' + (st === 'suspended' ? 'All its listings are hidden until you approve it again.' : 'The owner sees your message on their account.') + '</p><form class="form" id="fBizSt" data-st="' + st + '" data-id="' + id + '" novalidate><div class="field full"><label for="rjNote">Message to the owner</label><textarea id="rjNote" rows="3" maxlength="300"></textarea></div><div class="full actions"><button class="btn bad" type="submit">Confirm</button><button class="btn line" type="button" data-act="close">Cancel</button></div></form>');
+      }
+      else if (a === 'bizok') await upd('businesses', id, { needs_review: false }, 'Marked as checked.');
+      else if (a === 'verify') { var vb = biz(id); await upd('businesses', id, { verified: !vb.verified }, vb.verified ? 'Verified badge removed.' : 'Verified badge added.'); }
+      else if (a === 'bizmore' || a === 'newbiz') {
+        var b = a === 'newbiz' ? {} : biz(id); formPhotos = b.photo ? [b.photo] : [];
+        var notes = data.checks.filter(function (c) { return b.id && c.business_id === b.id; });
+        openDlg('<h2>' + (b.id ? esc(b.name) : 'Add a business') + '</h2>' +
+          '<form class="form" id="fBizA" data-id="' + esc(b.id || '') + '" novalidate>' +
+          '<div class="field full"><label for="bName">Name</label><input type="text" id="bName" value="' + esc(b.name) + '"></div>' +
+          '<div class="field"><label for="bType">Type</label><select id="bType">' + opts(L.types, b.type, 'Choose') + '</select></div>' +
+          '<div class="field"><label for="bArea">Area</label><select id="bArea">' + opts(L.areas, b.area, 'Choose') + '</select></div>' +
+          '<div class="field full"><label for="bAddr">Address</label><input type="text" id="bAddr" value="' + esc(b.address) + '"></div>' +
+          '<div class="field"><label for="bPhone">Phone</label><input type="tel" id="bPhone" value="' + esc(fmtPhone(b.phone)) + '"></div>' +
+          '<div class="field"><label for="bWa">WhatsApp</label><input type="tel" id="bWa" value="' + esc(fmtPhone(b.whatsapp)) + '"></div>' +
+          '<div class="field full"><label for="bHours">Hours</label><input type="text" id="bHours" value="' + esc(b.hours) + '"></div>' +
+          '<div class="field full"><label for="bDesc">One-line description</label><input type="text" id="bDesc" value="' + esc(b.description) + '"></div>' +
+          '<div class="field full"><label for="bServ">Services (commas)</label><input type="text" id="bServ" value="' + esc(b.services) + '"></div>' +
+          '<div class="field"><label for="bWall">Wallboard spot</label><select id="bWall">' + opts([['', 'None'], ['main', 'Main (rotating)'], ['tile', 'Small tile']], b.wallboard || '') + '</select></div>' +
+          '<div class="field"><label for="bStatus">Status</label><select id="bStatus">' + opts(['pending', 'approved', 'rejected', 'suspended'], b.status || 'approved') + '</select></div>' +
+          '<label class="check full"><input type="checkbox" id="bVer"' + (b.verified ? ' checked' : '') + '> Verified (you checked registration, owner ID and premises)</label>' +
+          photoField() +
+          '<p class="err full" id="iErr" hidden></p><div class="full actions"><button class="btn" type="submit">Save</button><button class="btn line" type="button" data-act="close">Cancel</button></div></form>' +
+          (b.id ? '<hr style="border:0;border-top:1px solid var(--line)"><h3>Hand over to the owner</h3><form class="form" id="fAssign" data-id="' + b.id + '" novalidate><div class="field"><label for="asEmail">Owner’s account email</label><input type="email" id="asEmail"></div><div class="field" style="justify-content:flex-end"><button class="btn line" type="submit">Hand over</button></div><p class="err full" id="asErr" hidden></p></form>' +
+            '<h3>Check notes <span class="hint">(admins only)</span></h3>' + (notes.length ? '<ul class="small">' + notes.map(function (c) { return '<li>' + esc(c.note) + ' <span class="muted">' + esc(when(c.created_at)) + '</span></li>'; }).join('') + '</ul>' : '<p class="muted small">None yet.</p>') +
+            '<form class="form" id="fNote" data-b="' + b.id + '" novalidate><div class="field full"><input type="text" id="nText" maxlength="600" placeholder="e.g. Saw CIPC 2019/123456/07 and owner ID, visited shop 7 Dec"></div><div class="full"><button class="btn line sm" type="submit">Add note</button></div></form>' : ''));
+      }
+      else if (a === 'note') openDlg('<h2>Check note</h2><p class="muted small">Only admins see these.</p><form class="form" id="fNote" data-p="' + t.dataset.p + '" novalidate><div class="field full"><textarea id="nText" rows="3" maxlength="600" placeholder="e.g. Saw ID in person at the shop, 7 Dec"></textarea></div><div class="full actions"><button class="btn" type="submit">Save</button><button class="btn line" type="button" data-act="close">Cancel</button></div></form>');
+      else if (a === 'rate') await upd('ratings', id, { status: t.dataset.st }, t.dataset.st === 'approved' ? 'Rating approved. The seller’s trust rating is updated.' : 'Rating rejected.');
+      else if (a === 'closeReport') await upd('reports', id, { status: 'closed' }, 'Report closed.');
+      else if (a === 'rmAdmin') { if (confirm('Remove this admin?')) { var m = await q(DB.sb.rpc('remove_admin', { uid: id })); toast(m === 'ok' ? 'Admin removed.' : m); await reload(); } }
+      else if (a === 'rmphoto') { formPhotos.splice(Number(t.dataset.i), 1); refreshPhotos(); }
+    } catch (x) { toast(DB.friendly(x)); }
+  });
+  function refreshPhotos() { var f = $('#photos'); if (!f) return; var tmp = document.createElement('div'); tmp.innerHTML = photoField(); f.closest('.field').replaceWith(tmp.firstChild); }
+  document.addEventListener('change', async function (e) {
+    var t = e.target;
+    try {
+      if (t.id === 'fq' || t.id === 'fst') { filt.q = val('fq'); filt.st = val('fst'); render(); var fq = $('#fq'); if (fq && t.id === 'fq') { fq.focus(); } }
+      else if (t.id === 'rjPick') { $('#rjNote').value = t.value; }
+      else if (t.dataset.act === 'trust') { var row = {}; row[t.dataset.f] = t.checked; await upd('profiles', t.dataset.id, row, 'Saved. Trust rating updated.'); }
+      else if (t.dataset.act === 'pstatus') { await upd('profiles', t.dataset.id, { status: t.value }, t.value === 'suspended' ? 'Suspended. Their listings are hidden.' : 'Saved.'); }
+      else if (t.id === 'pFile') {
+        var files = Array.prototype.slice.call(t.files || []).slice(0, 6 - formPhotos.length);
+        $('#pUp').hidden = false;
+        for (var i = 0; i < files.length; i++) formPhotos.push(await DB.upload(files[i], 'admin'));
+        refreshPhotos();
+      }
+    } catch (x) { toast(DB.friendly(x)); }
+  });
+  document.addEventListener('input', function (e) { if (e.target.id === 'fq') { clearTimeout(window._fq); window._fq = setTimeout(function () { filt.q = val('fq'); var pos = e.target.selectionStart; render(); var fq = $('#fq'); if (fq) { fq.focus(); fq.setSelectionRange(pos, pos); } }, 250); } });
+
+  document.addEventListener('submit', async function (e) {
+    var f = e.target; e.preventDefault();
+    var id = f.dataset.id ? Number(f.dataset.id) : null;
+    try {
+      if (f.id === 'fReject') { dlg.close(); await upd(table(f.dataset.k), id, { status: 'rejected', review_note: val('rjNote') }, 'Rejected. The seller can see your message.'); }
+      if (f.id === 'fBizSt') { dlg.close(); await upd('businesses', id, { status: f.dataset.st, review_note: val('rjNote') }, 'Saved.'); }
+      if (f.id === 'fAdmin') { var m = await q(DB.sb.rpc('add_admin', { user_email: val('admEmail') })); if (m !== 'ok') { var el = $('#admErr'); el.textContent = m; el.hidden = false; return; } toast('Admin added.'); await reload(); }
+      if (f.id === 'fAssign') { var m2 = await q(DB.sb.rpc('assign_business', { bid: id, user_email: val('asEmail') })); if (m2 !== 'ok') { var e2 = $('#asErr'); e2.textContent = m2; e2.hidden = false; return; } dlg.close(); toast('Handed over. They can now manage it from their account.'); await reload(); }
+      if (f.id === 'fNote') { if (!val('nText')) return; var nr = await DB.sb.from('checks').insert({ business_id: f.dataset.b ? Number(f.dataset.b) : null, profile_id: f.dataset.p || null, note: val('nText') }); if (nr.error) throw nr.error; dlg.close(); toast('Note saved.'); await reload(); }
+      if (f.id === 'fBizA') {
+        var row = { name: val('bName'), type: val('bType') || 'Other', area: val('bArea'), address: val('bAddr'), phone: normPhone(val('bPhone')) || val('bPhone'), whatsapp: normPhone(val('bWa')) || val('bWa'), hours: val('bHours'), description: val('bDesc'), services: val('bServ'), wallboard: val('bWall'), status: val('bStatus'), verified: $('#bVer').checked, photo: formPhotos[0] || '', needs_review: false };
+        if (row.name.length < 2) { var ie = $('#iErr'); ie.textContent = 'Add the business name.'; ie.hidden = false; return; }
+        var br = id ? await DB.sb.from('businesses').update(row).eq('id', id) : await DB.sb.from('businesses').insert(row);
+        if (br.error) throw br.error; dlg.close(); toast('Saved.'); await reload();
+      }
+      if (f.id === 'fItem') {
+        var k = f.dataset.k, ie2 = $('#iErr'), r;
+        function bad(m) { ie2.textContent = m; ie2.hidden = false; }
+        if (k === 'vehicle') {
+          r = { title: val('iTitle'), price: Number(val('iPrice')) || 0, mileage: val('iKm') ? Number(val('iKm')) : null, gearbox: val('iGear'), fuel: val('iFuel'), service_history: val('iHist'), area: val('iArea'), notes: val('iNotes'), photos: formPhotos };
+          if (val('iBiz')) r.business_id = Number(val('iBiz'));
+          if (r.title.length < 4) return bad('Add a title.');
+        } else {
+          r = { part: val('iPart'), category: val('iCat') || 'Other', condition: val('iCond'), make: val('iMake'), model: val('iModel'), year_from: Number(val('iY1')) || null, year_to: Number(val('iY2')) || null, price: Number(val('iPrice')) || 0, negotiable: val('iNeg') === 'yes', part_number: val('iPno'), area: val('iArea'), whatsapp: normPhone(val('iWa')), source: val('iSrc'), notes: val('iNotes'), photos: formPhotos, featured: $('#iFeat').checked };
+          if ($('#iBiz')) { if (!val('iBiz')) return bad('Choose the business.'); r.business_id = Number(val('iBiz')); }
+          if (r.part.length < 2) return bad('Add the part name.');
+          if (val('iPrice') === '') return bad('Add a price.');
+        }
+        var res;
+        if (id) res = await DB.sb.from(table(k)).update(r).eq('id', id);
+        else {
+          var owner = (biz(r.business_id) || {}).owner_id || DB.state.user.id;
+          res = await DB.sb.from(table(k)).insert(Object.assign({ owner_id: owner, status: 'approved' }, r));
+        }
+        if (res.error) throw res.error;
+        if (dlg.open) dlg.close();
+        toast(id ? 'Saved.' : 'Added and live on the site.'); await reload();
+      }
+    } catch (x) { toast(DB.friendly(x)); }
+  });
+
+  function signIn() {
+    $('#nav').innerHTML = '<a class="btn line sm" href="./">Homepage</a>';
+    $('#main').innerHTML = '<div class="card narrow"><h2>Admin sign in</h2><form class="form" id="fIn" novalidate style="margin-top:10px"><div class="field full"><label for="aEmail">Email</label><input type="email" id="aEmail" autocomplete="email"></div><div class="field full"><label for="aPw">Password</label><input type="password" id="aPw" autocomplete="current-password"></div><p class="err full" id="aErr" hidden></p><div class="full"><button class="btn" type="submit">Sign in</button></div></form></div>';
+    $('#fIn').addEventListener('submit', async function (e) {
+      e.preventDefault(); e.stopPropagation();
+      try { await DB.signIn(val('aEmail'), $('#aPw').value); start(); } catch (x) { var el = $('#aErr'); el.textContent = DB.friendly(x); el.hidden = false; }
+    }, true);
+  }
+  var started = false;
+  async function start() {
+    var s = DB.state;
+    if (!s.user) return signIn();
+    if (!s.admin) { $('#nav').innerHTML = '<a class="btn line sm" href="./">Homepage</a>'; $('#main').innerHTML = '<div class="card narrow"><h2>No admin access</h2><p class="muted">This account isn’t an admin. Ask an existing admin to add ' + esc(s.user.email) + ' on the Admins tab.</p><p style="margin-top:12px"><a class="btn line" href="account.html">Go to my account</a></p></div>'; return; }
+    if (started) return; started = true;
+    try { await reload(); } catch (x) { $('#main').innerHTML = '<div class="card"><p class="err">' + esc(DB.friendly(x)) + '</p></div>'; }
+    setInterval(function () { if (!dlg.open && document.visibilityState === 'visible' && !document.activeElement.matches('input, textarea, select')) reload().catch(function () {}); }, 60000);
+  }
+  window.addEventListener('hashchange', function () { var v = (location.hash || '').slice(1); if (v && v !== view && started) { view = v; filt = { q: '', st: '' }; render(); } });
+  DB.ready.then(start);
+})();
+</script>
+</body>
+</html>

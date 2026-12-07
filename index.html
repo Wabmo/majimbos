@@ -11,6 +11,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='14' width='58' height='36' rx='7' fill='white' stroke='%230D2350' stroke-width='5'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-weight='700' font-size='21' text-anchor='middle' fill='%230D2350'%3EMJB%3C/text%3E%3C/svg%3E">
 <script src="config.js"></script>
+<script>if (window.MJB_CONFIG && MJB_CONFIG.supabaseUrl && MJB_CONFIG.supabaseKey) document.write('<script src="vendor/supabase.js"><\/script><script src="db.js"><\/script>');</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
 html { color-scheme: light; }
@@ -437,7 +438,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 <footer class="foot">
   <div class="wrap">
     <span class="plate sm" aria-hidden="true"><span class="bolt"></span><span class="plate-txt"><b>MAJIMBO'S</b><small>PARTS · SPARES · VEHICLES</small></span><span class="bolt"></span></span>
-    <nav class="foot-links" aria-label="More from Majimbo's"><button type="button" data-act="register">Register your business</button><button type="button" data-act="private">Sell as a private seller</button><button type="button" data-act="request">Request a part</button><a href="legal.html#privacy">Privacy policy</a><a href="legal.html#terms">Terms of use</a><a href="legal.html#safety">Safety tips</a></nav>
+    <nav class="foot-links" aria-label="More from Majimbo's"><button type="button" data-act="register">Register your business</button><button type="button" data-act="private">Sell as a private seller</button><button type="button" data-act="request">Request a part</button><a href="account.html" data-dbonly hidden>My account</a><a href="legal.html#privacy">Privacy policy</a><a href="legal.html#terms">Terms of use</a><a href="legal.html#safety">Safety tips</a></nav>
     <span id="footNote">Majimbo's (MJB). Vehicle parts, spares and vehicles, South Africa.</span>
   </div>
 </footer>
@@ -617,7 +618,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   BIZ.forEach(function (b) { b.example = true; });
   LISTINGS.forEach(function (l, i) { l.example = true; l.order = i; });
   VEHICLES.forEach(function (v) { v.example = true; });
-  var hasSheets = !!(CFG.sheets.businesses || CFG.sheets.listings || CFG.sheets.vehicles || CFG.sheets.sellers);
+  var DBM = window.MJB_DB && window.MJB_DB.on ? window.MJB_DB : null;
+  var hasSheets = !!(DBM || CFG.sheets.businesses || CFG.sheets.listings || CFG.sheets.vehicles || CFG.sheets.sellers);
   var REAL = false, loading = hasSheets, loadFailed = false;
   if (hasSheets || CFG.showExamples === false) { BIZ = []; LISTINGS = []; VEHICLES = []; SELLERS = []; }
   var MODS = {
@@ -748,7 +750,21 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   var activeCar = profile && profile.vehicles.length ? profile.vehicles[0].id : null;
   var pMode = profile ? 'signin' : 'create', editDetails = false, editBiz = false;
   function signedIn() { return !!(session && profile); }
-  function save() { store('mjb-profile', profile); store('mjb-session', session); }
+  function save() { if (DBM) { if (profile) DBM.saveGarage(profile.vehicles); return; } store('mjb-profile', profile); store('mjb-session', session); }
+  if (DBM) {
+    profile = null; session = false;
+    DBM.onChange(function (st) { setTimeout(function () { syncAccount(st); }, 0); });
+    var syncAccount = function (st) {
+      var was = profile && profile.uid;
+      if (st.user) {
+        var keep = profile && profile.uid === st.user.id ? profile.vehicles : null;
+        profile = { uid: st.user.id, name: (st.profile && st.profile.full_name) || st.user.email, phone: (st.priv && st.priv.phone) || '', area: (st.profile && st.profile.area) || '', email: st.user.email, vehicles: keep || (st.priv && Array.isArray(st.priv.garage) ? st.priv.garage : []), business: null, admin: st.admin };
+        session = true;
+      } else { profile = null; session = false; }
+      if (was !== (profile && profile.uid)) { activeCar = null; renderAll(); }
+      else { renderHeader(); if (pDlg.open) renderProfile(); }
+    };
+  }
   function car() { return signedIn() && profile.vehicles.length ? (byId(profile.vehicles, activeCar) || profile.vehicles[0]) : null; }
 
   // ---------- header ----------
@@ -784,14 +800,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
     return '<div class="slide"><div class="ph">' + ic('megaphone') + '<span>Your shop photo here</span></div>' +
       '<div class="ad-body"><div class="tags"><span class="tag">Advertising spot available</span></div><h3>Your business here</h3>' +
       '<p class="ad-line">Put your shop at the top of the Majimbo’s homepage, with your photo, what you sell and your WhatsApp number.</p>' +
-      '<div class="ad-actions"><button class="btn" type="button" data-act="register" data-interest="Wallboard advert">' + ic('megaphone', 18) + 'Book this spot</button></div></div></div>';
+      '<div class="ad-actions"><button class="btn" type="button" data-act="register" data-interest="Advertising package (wallboard and featured items)">' + ic('megaphone', 18) + 'Book this spot</button></div></div></div>';
   }
   function openTiles(n) {
     var h = '';
     for (var i = 0; i < n; i++) h += '<article class="ad ad-tile"><div class="ph">' + ic('megaphone') + '<span>Your shop here</span></div>' +
       '<div class="ad-body"><div class="tags"><span class="tag plain">Spot available</span></div><h3>Advertise here</h3>' +
       '<p class="ad-line">A tile on the wallboard for your business, with your photo and WhatsApp number.</p>' +
-      '<div class="ad-actions"><button class="btn soft" type="button" data-act="register" data-interest="Wallboard advert">Book this spot</button></div></div></article>';
+      '<div class="ad-actions"><button class="btn soft" type="button" data-act="register" data-interest="Advertising package (wallboard and featured items)">Book this spot</button></div></div></article>';
     return h;
   }
   function renderWall() {
@@ -819,7 +835,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
           '</div></article>';
       }).join('') + openTiles(Math.max(0, 4 - tiles.length)) +
       '<div class="advertise"><div><strong>Put your business on the wallboard</strong><p>Show your shop photo, what you sell and how to reach you, right at the top of the homepage.</p></div>' +
-      '<button class="btn" type="button" data-act="register" data-interest="Wallboard advert">' + ic('megaphone', 18) + 'Advertise here</button></div>';
+      '<button class="btn" type="button" data-act="register" data-interest="Advertising package (wallboard and featured items)">' + ic('megaphone', 18) + 'Advertise here</button></div>';
     updateHeroCtrl();
   }
   function updateHeroCtrl() {
@@ -984,7 +1000,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   function setHash(h) { try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (e) {} }
   function openItem(id) {
     var l = byId(LISTINGS, id); if (!l) return;
-    var b = l.biz || bizByName(l.seller);
+    var b = l.biz || (l.priv ? null : bizByName(l.seller));
     var waN = l.sellerWa || bizWaNum(b) || (l.ps && l.ps.wa) || '';
     curItem = { l: l, wa: waN };
     var ask = 'Hi, I saw your ' + l.title + ' (' + l.ref + ') for ' + rand(l.price) + ' on Majimbo’s. Is it still available?';
@@ -992,7 +1008,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
     var main = waN ? waBtn(waUrl(waN, ask), 'WhatsApp the seller', '', 'wa-item-' + l.ref)
       : l.example ? '<button class="btn" type="button" data-act="wa">' + ic('chat', 18) + 'WhatsApp the seller</button>'
       : (b && b.phone ? '<button class="btn" type="button" data-act="copy" data-text="' + esc(showPhone(b.phone)) + '">' + ic('phone', 18) + 'Copy seller’s number</button>' : '');
-    var report = careWaUrl() ? '<a href="' + esc(careWaUrl('Hi Majimbo’s, I want to report listing ' + l.ref + ' (' + l.title + '). ')) + '" target="_blank" rel="noopener" data-track="report">Report it</a>'
+    var report = DBM ? '<button class="linkish" type="button" data-act="report" data-id="' + esc(l.id) + '">Report it</button>' : careWaUrl() ? '<a href="' + esc(careWaUrl('Hi Majimbo’s, I want to report listing ' + l.ref + ' (' + l.title + '). ')) + '" target="_blank" rel="noopener" data-track="report">Report it</a>'
       : '<button class="linkish" type="button" data-act="contact" data-topic="Reporting a scam or suspicious listing">Report it</button>';
     setHash('item-' + l.ref);
     openModal(mHead('Ref ' + l.ref + (l.example ? ' · Example listing' : '')) +
@@ -1071,9 +1087,23 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
         '<button class="btn line" type="button" data-act="rate" data-id="' + x.id + '" data-ref="' + esc(ref || '') + '">' + ic('star', 18) + 'Rate this seller</button>' +
         '<button class="btn line" type="button" data-act="contact" data-topic="Reporting a scam or suspicious listing">' + ic('shield', 18) + 'Report</button></div>');
   }
-  var curRate = null;
+  var curRate = null, curReport = null;
+  function openReport(id) {
+    var l = byId(LISTINGS, id); if (!l) return; curReport = l;
+    openModal(mHead('Report ' + l.ref) +
+      '<div><h2 id="mTitle">What’s wrong with this listing?</h2><p class="muted">' + esc(l.title) + ' from ' + esc(l.seller) + '. Our team looks at every report.</p></div>' +
+      '<form class="form" id="fReport" novalidate>' +
+        '<div class="field full"><label for="xWhy">Reason</label><select id="xWhy">' + opts(['Looks stolen', 'Scam or asked for a deposit', 'Wrong price or details', 'Already sold', 'Seller didn’t show up', 'Offensive', 'Something else'], 'Choose', '') + '</select></div>' +
+        '<div class="field full"><label for="xMore">Tell us more <span class="hint">(optional)</span></label><textarea id="xMore" rows="3" maxlength="600"></textarea></div>' +
+        '<div class="field full"><label for="xContact">Your number or email, if you want us to reply <span class="hint">(optional)</span></label><input type="text" id="xContact" maxlength="60" value="' + esc(signedIn() ? profile.email || '' : '') + '"></div>' +
+        '<p class="err full" id="xErr" role="alert" hidden></p>' +
+        '<div class="full actions"><button class="btn" type="submit">' + ic('send', 18) + 'Send report</button></div>' +
+      '</form><div id="xOut"></div>');
+  }
   function openRate(id, ref) {
     var x = byId(SELLERS, id); if (!x) return; curRate = x;
+    if (DBM && !signedIn()) { openModal(mHead('Rate a seller') + '<div><h2 id="mTitle">Sign in to rate ' + esc(x.name) + '</h2><p class="muted">Ratings come from signed-in buyers only, so they can be trusted.</p></div><div class="actions"><a class="btn" href="account.html">Sign in</a><a class="btn line" href="account.html#signup">Create account</a></div>'); return; }
+    if (DBM && profile && profile.uid === x.uid) { toast('You can’t rate yourself.'); return; }
     openModal(mHead('Rate a seller') +
       '<div><h2 id="mTitle">How was your deal with ' + esc(x.name) + '?</h2><p class="muted">Our team checks every rating before it counts, so fake ratings don’t get through.</p></div>' +
       '<form class="form" id="fRate" novalidate>' +
@@ -1090,6 +1120,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
     var p = signedIn() ? profile : {};
     openModal(mHead('Sell as a private seller') +
       '<div><h2 id="mTitle">Sell your parts on Majimbo’s</h2><p class="muted">Listing is free during the pilot. Private sellers start as a New seller and build a trust rating over time.</p></div>' +
+      (DBM ? '<div class="ready"><b>Post it yourself:</b> create an account, add photos and send your listing for approval.<a class="btn" href="account.html#post">' + ic('plus', 18) + 'Post a listing</a></div>' : '') +
       '<div class="disclaim">To keep buyers safe, our team checks private sellers more closely. We may ask where a part came from, and we remove sellers who get reports or poor ratings. Stolen parts are never allowed.</div>' +
       '<form class="form" id="fPriv" novalidate>' +
         '<div class="field"><label for="vName">Your name</label><input type="text" id="vName" autocomplete="name" value="' + esc(p.name || '') + '" data-autofocus></div>' +
@@ -1108,7 +1139,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   function openRegister(interest) {
     var p = signedIn() ? profile : {}, b = p.business || {};
     openModal(mHead('Register your business') +
-      '<div><h2 id="mTitle">Get your business on Majimbo’s</h2><p class="muted">Listing is free during the pilot. Send us your details and we’ll add your shop and stock, then confirm on WhatsApp. Not a business? <button class="linkish" type="button" data-act="private">Sell as a private seller</button>.</p></div>' +
+      '<div><h2 id="mTitle">Get your business on Majimbo’s</h2><p class="muted">Listing is free during the pilot. Not a business? <button class="linkish" type="button" data-act="private">Sell as a private seller</button>.</p></div>' +
+      (DBM ? '<div class="ready"><b>Do it yourself:</b> create an account, register your business and post your stock. Our team checks everything before it goes live.<a class="btn" href="account.html#business">' + ic('store', 18) + 'Register on my account</a></div><p class="muted" style="font-size:14px">Or send us your details and we’ll set it up for you:</p>' : '<p class="muted" style="font-size:14px">Send us your details and we’ll add your shop and stock, then confirm on WhatsApp.</p>') +
       '<form class="form" id="fReg" novalidate>' +
         '<div class="field full"><label for="rName">Business name</label><input type="text" id="rName" maxlength="60" value="' + esc(b.name || '') + '" data-autofocus></div>' +
         '<div class="field"><label for="rType">Type of business</label><select id="rType">' + opts(Object.keys(BIZ_IC), 'Choose', b.type) + '</select></div>' +
@@ -1168,7 +1200,26 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
       '<p class="err full" id="bErr" role="alert" hidden></p>' +
       '<div class="full actions"><button class="btn" type="submit">' + (b.name ? 'Save business' : 'Register business') + '</button>' + (b.name ? '<button class="btn line" type="button" data-act="bizcancel">Cancel</button>' : '') + '</div></form>';
   }
+  function renderProfileDb() {
+    var h = '';
+    if (!signedIn()) {
+      h = '<div class="sheet-head"><h2 id="pTitle">Your account</h2><button class="icon-btn" type="button" data-act="close" aria-label="Close">' + ic('close') + '</button></div>' +
+        '<p class="muted">Sign in to save your cars, post parts for sale, register your business and rate sellers. One account works on every phone and computer.</p>' +
+        '<div class="actions"><a class="btn" href="account.html">' + ic('user', 18) + 'Sign in</a><a class="btn line" href="account.html#signup" data-signup>Create account</a></div>';
+    } else {
+      var p = profile;
+      h = '<div class="sheet-head"><div class="me-top"><span class="avatar lg">' + esc(initials(p.name)) + '</span><div><h2 id="pTitle">' + esc(p.name) + '</h2><span class="muted" style="font-size:13px">' + esc(p.email) + '</span></div></div><button class="icon-btn" type="button" data-act="close" aria-label="Close profile">' + ic('close') + '</button></div>';
+      h += '<div class="pbox"><div class="pbox-head"><h3>Selling on Majimbo’s</h3></div><div class="actions"><a class="btn" href="account.html#post">' + ic('plus', 18) + 'Post a listing</a><a class="btn line" href="account.html#listings">My listings</a><a class="btn line" href="account.html#business">' + ic('store', 18) + 'My business</a>' + (p.admin ? '<a class="btn soft" href="admin.html">' + ic('shield', 18) + 'Admin</a>' : '') + '</div></div>';
+      h += '<div class="pbox" id="pCars"><div class="pbox-head"><h3>My cars</h3><span class="muted" style="font-size:13px">' + p.vehicles.length + ' saved</span></div>' +
+        p.vehicles.map(function (v) { return '<div class="car-row">' + ic('car') + '<span>' + esc(v.nick || carName(v)) + (v.nick ? '<small>' + esc(carName(v)) + '</small>' : '') + '</span><button class="ghost-btn" type="button" data-act="rmcar" data-id="' + v.id + '" aria-label="Remove ' + esc(carName(v)) + '">' + ic('trash', 18) + '</button></div>'; }).join('') +
+        carForm() + '</div>';
+      h += '<div class="pbox"><div class="pbox-head"><h3>Your details</h3><a class="linkish" href="account.html#details">Edit</a></div><dl class="kv"><dt>Mobile</dt><dd>' + esc(fmtPhone(normPhone(p.phone)) || 'Not added') + '</dd><dt>Area</dt><dd>' + esc(p.area || 'Not set') + '</dd></dl></div>';
+      h += '<button class="btn line" type="button" data-act="signout">' + ic('out', 18) + 'Sign out</button>';
+    }
+    $('#pBody').innerHTML = h;
+  }
   function renderProfile() {
+    if (DBM) return renderProfileDb();
     var html = '';
     if (!signedIn()) {
       html = '<div class="sheet-head"><h2 id="pTitle">Your profile</h2><button class="icon-btn" type="button" data-act="close" aria-label="Close profile">' + ic('close') + '</button></div>' +
@@ -1340,6 +1391,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
       case 'biz': openBiz(id); break;
       case 'seller': openSeller(id, t.getAttribute('data-ref')); break;
       case 'rate': openRate(id, t.getAttribute('data-ref')); break;
+      case 'report': openReport(id); break;
       case 'private': closeAll(); if (botOpen && window.innerWidth < 700) openBot(false); openPrivate(); break;
       case 'wa': toast('This is an example business, so it has no WhatsApp number.'); break;
       case 'register': closeAll(); if (botOpen && window.innerWidth < 700) openBot(false); openRegister(t.getAttribute('data-interest')); break;
@@ -1386,7 +1438,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
         if (activeCar === id) activeCar = profile.vehicles.length ? profile.vehicles[0].id : null;
         save(); renderAll(); toast((gone ? carName(gone) : 'Car') + ' removed.');
         break;
-      case 'signout': session = false; save(); pMode = 'signin'; editDetails = editBiz = false; renderAll(); renderProfile(); toast('Signed out.'); break;
+      case 'signout': if (DBM) { DBM.signOut().then(function () { toast('Signed out.'); }); break; }
+        session = false; save(); pMode = 'signin'; editDetails = editBiz = false; renderAll(); renderProfile(); toast('Signed out.'); break;
     }
   });
   document.addEventListener('change', function (e) {
@@ -1400,7 +1453,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   function err(id, msg) { var el = document.getElementById(id); el.textContent = msg; el.hidden = !msg; return !!msg; }
   document.addEventListener('submit', function (e) {
     var f = e.target, id = f.id;
-    if (['fOffer', 'fContact', 'fCreate', 'fSignin', 'fDetails', 'fCar', 'fBiz', 'fReg', 'fReq', 'fRate', 'fPriv'].indexOf(id) === -1) return;
+    if (['fOffer', 'fContact', 'fCreate', 'fSignin', 'fDetails', 'fCar', 'fBiz', 'fReg', 'fReq', 'fRate', 'fPriv', 'fReport'].indexOf(id) === -1) return;
     e.preventDefault();
     if (id === 'fOffer') {
       var amt = Number($('#oAmt').value), s = $('#oSaid'), it = curItem;
@@ -1425,8 +1478,28 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
     if (id === 'fRate') {
       var st = f.querySelector('input[name="tStar"]:checked'), ts = $('#tSay').value.trim(), tr = $('#tRef').value.trim();
       if (err('tErr', !st ? 'Choose a rating from 1 to 5.' : !$('#tOk').checked ? 'Tick the box to confirm the rating is honest.' : '')) return;
+      if (DBM && curRate.uid) {
+        var deal = { 'Yes, I bought the part': 'bought', 'We met but I didn’t buy': 'met', 'The seller didn’t show up': 'no_show', 'We only chatted': 'chat' }[$('#tDeal').value] || 'chat';
+        var lid = (LISTINGS.filter(function (l) { return l.ref === tr; })[0] || {}).dbId || null;
+        var sb = f.querySelector('button[type=submit]'); sb.disabled = true;
+        DBM.sb.from('ratings').insert({ seller_id: curRate.uid, listing_id: lid, stars: Number(st.value), deal: deal, comment: ts }).then(function (r) {
+          sb.disabled = false;
+          if (r.error) { err('tErr', DBM.friendly(r.error)); return; }
+          f.hidden = true; $('#tOut').innerHTML = '<div class="ready"><b>Thanks for your rating.</b><span>Our team checks it, then it counts towards ' + esc(curRate.name) + '’s trust rating.</span></div>';
+        });
+        return;
+      }
       $('#tOut').innerHTML = readyBlock('Seller rating for Majimbo’s\nSeller: ' + curRate.name + (tr ? '\nListing: ' + tr : '') + '\nRating: ' + st.value + ' out of 5\nDeal: ' + $('#tDeal').value + (ts ? '\nComment: ' + ts : ''), 'Send on WhatsApp', 'rate');
       f.hidden = true;
+    }
+    if (id === 'fReport') {
+      if (err('xErr', !$('#xWhy').value ? 'Choose a reason.' : '')) return;
+      var xb = f.querySelector('button[type=submit]'); xb.disabled = true;
+      DBM.sb.from('reports').insert({ listing_id: curReport.dbId || null, seller_id: curReport.sellerUid || null, business_id: curReport.bizId || null, reason: $('#xWhy').value, details: $('#xMore').value.trim(), contact: $('#xContact').value.trim() }).then(function (r) {
+        xb.disabled = false;
+        if (r.error) { err('xErr', DBM.friendly(r.error)); return; }
+        f.hidden = true; $('#xOut').innerHTML = '<div class="ready"><b>Thanks, we’ve got your report.</b><span>Our team will look into it. If it’s urgent, WhatsApp customer care.</span></div>';
+      });
     }
     if (id === 'fPriv') {
       var vn = $('#vName').value.trim(), vp = normPhone($('#vPhone').value), va = $('#vArea').value, vf = $('#vFrom').value, vs = $('#vSells').value.trim(), vb = $('#vAbout').value.trim();
@@ -1528,6 +1601,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   }
   function getCSV(url) { return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(parseCSV); }
   function loadData() {
+    if (DBM) {
+      DBM.loadPublic().then(function (got) {
+        loading = false; REAL = true; loadFailed = false;
+        BIZ = got.businesses; LISTINGS = got.listings; VEHICLES = got.vehicles; SELLERS = got.sellers;
+        afterData();
+      }, function (e) { console.error(e); loading = false; loadFailed = true; afterData(); });
+      return;
+    }
     var jobs = [['businesses', mapBiz], ['listings', mapListing], ['vehicles', mapVehicle], ['sellers', mapSeller]].filter(function (j) { return CFG.sheets[j[0]]; });
     if (!jobs.length) { afterData(); return; }
     Promise.all(jobs.map(function (j) {
@@ -1543,9 +1624,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   }
   function afterData() {
     LISTINGS.forEach(function (l) {
-      var b = bizByName(l.seller);
+      var b = l.bizId ? BIZ.filter(function (x) { return x.dbId === l.bizId; })[0] : (l.sellerUid ? null : bizByName(l.seller));
       if (b) { l.biz = b; if (!l.area) l.area = b.area; return; }
-      l.priv = true; l.ps = sellerByName(l.seller);
+      l.priv = true; l.ps = l.sellerUid ? SELLERS.filter(function (x) { return x.uid === l.sellerUid; })[0] : sellerByName(l.seller);
       if (l.ps && !l.area) l.area = l.ps.area;
     });
     LISTINGS = LISTINGS.filter(function (l) { return !(l.ps && suspended(l.ps)); });
@@ -1586,6 +1667,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   }
 
   // ---------- start ----------
+  if (DBM) document.querySelectorAll('[data-dbonly]').forEach(function (el) { el.hidden = false; });
   renderHeader(); renderNotice(); renderSupport(); renderWall(); renderGarage(); renderFeatured(); renderTips(false); renderBadge(); loadData();
 })();
 </script>

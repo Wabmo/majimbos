@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My account · Majimbo's</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='14' width='58' height='36' rx='7' fill='white' stroke='%230D2350' stroke-width='5'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-weight='700' font-size='21' text-anchor='middle' fill='%230D2350'%3EMJB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="plate" href="./" aria-label="Majimbo's home"><span class="bolt"></span><b>MAJIMBO'S</b><span class="bolt"></span></a>
+  <nav id="nav"></nav>
+</div></header>
+<main class="wrap" id="main"><p class="muted">Loading…</p></main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="db.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DB = window.MJB_DB, L = DB.lists, CFG = window.MJB_CONFIG || {};
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function opts(items, sel, first) { return (first ? '<option value="">' + esc(first) + '</option>' : '') + items.map(function (i) { var v = Array.isArray(i) ? i[0] : i, t = Array.isArray(i) ? i[1] : i; return '<option value="' + esc(v) + '"' + (String(v) === String(sel == null ? '' : sel) ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join(''); }
+  function rand(n) { return 'R' + Number(n || 0).toLocaleString('en-ZA', { maximumFractionDigits: 0 }).replace(/,/g, ' '); }
+  function normPhone(p) { var d = String(p || '').replace(/\D/g, ''); if (d.length === 11 && d.indexOf('27') === 0) d = '0' + d.slice(2); return /^0\d{9}$/.test(d) ? d : ''; }
+  function fmtPhone(p) { var d = normPhone(p); return d ? d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6) : String(p || ''); }
+  var toastT; function toast(t) { var el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 3800); }
+  function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+  function err(id, msg) { var el = document.getElementById(id); if (el) { el.textContent = msg || ''; el.hidden = !msg; } return !!msg; }
+  function busy(form, on) { var b = form && form.querySelector('button[type=submit]'); if (b) { b.disabled = on; if (on) { b.dataset.t = b.textContent; b.textContent = 'Saving…'; } else if (b.dataset.t) b.textContent = b.dataset.t; } }
+  var STATUS_TXT = { pending: 'Waiting for approval', approved: 'Live on the site', rejected: 'Not approved', sold: 'Sold', hidden: 'Hidden', suspended: 'Suspended' };
+  function chip(st) { return '<span class="status st-' + esc(st) + '">' + esc(STATUS_TXT[st] || st) + '</span>'; }
+
+  if (!DB.on) {
+    $('#main').innerHTML = '<div class="card narrow"><h2>Accounts are not switched on yet</h2><p class="muted">Add the Supabase details to config.js to turn on accounts. Until then, contact customer care to list your parts.</p><p style="margin-top:12px"><a class="btn" href="./">Back to the homepage</a></p></div>';
+    return;
+  }
+
+  var tab = (location.hash || '').slice(1) || 'listings', authMode = /reset=1/.test(location.search) ? 'newpw' : tab === 'signup' ? 'signup' : 'signin';
+  if (['listings', 'post', 'business', 'details'].indexOf(tab) === -1) tab = 'listings';
+  var mine = { businesses: [], listings: [], vehicles: [] }, editing = null, photos = [], postKind = 'part';
+
+  async function loadMine() {
+    var u = DB.state.user; if (!u) return;
+    var r = await Promise.all([
+      DB.sb.from('businesses').select('*').eq('owner_id', u.id).order('id'),
+      DB.sb.from('listings').select('*').eq('owner_id', u.id).order('id', { ascending: false }),
+      DB.sb.from('vehicles').select('*').eq('owner_id', u.id).order('id', { ascending: false })
+    ]);
+    mine.businesses = r[0].data || []; mine.listings = r[1].data || []; mine.vehicles = r[2].data || [];
+  }
+
+  function nav() {
+    var s = DB.state;
+    $('#nav').innerHTML = s.user
+      ? (s.admin ? '<a class="btn sm" href="admin.html">Admin</a>' : '') + '<a class="btn line sm" href="./">Homepage</a><button class="btn line sm" type="button" data-act="signout">Sign out</button>'
+      : '<a class="btn line sm" href="./">Homepage</a>';
+  }
+
+  // ---------- signed out ----------
+  function authView() {
+    var h = '<div class="card narrow">';
+    if (authMode === 'newpw' || DB.recovery) {
+      h += '<h2>Choose a new password</h2><form class="form" id="fNewPw" novalidate><div class="field full"><label for="aPw">New password</label><input type="password" id="aPw" autocomplete="new-password" minlength="8"></div><p class="err full" id="aErr" hidden></p><div class="full"><button class="btn" type="submit">Save password</button></div></form>';
+    } else {
+      h += '<div class="seg" style="margin-bottom:14px"><button type="button" data-act="mode" data-m="signin" aria-pressed="' + (authMode === 'signin') + '">Sign in</button><button type="button" data-act="mode" data-m="signup" aria-pressed="' + (authMode === 'signup') + '">Create account</button></div>';
+      if (authMode === 'signup') {
+        h += '<h2>Create your account</h2><p class="muted small" style="margin-bottom:12px">Buyers, private sellers and businesses all use the same account. Everything you post is checked by our team before it goes live.</p>' +
+          '<form class="form" id="fUp" novalidate>' +
+          '<div class="field full"><label for="aName">Full name</label><input type="text" id="aName" autocomplete="name" maxlength="80"></div>' +
+          '<div class="field"><label for="aPhone">WhatsApp number</label><input type="tel" id="aPhone" autocomplete="tel" placeholder="082 000 0000"></div>' +
+          '<div class="field"><label for="aArea">Area</label><select id="aArea">' + opts(L.areas, '', 'Choose') + '</select></div>' +
+          '<div class="field full"><label for="aEmail">Email</label><input type="email" id="aEmail" autocomplete="email"></div>' +
+          '<div class="field full"><label for="aPw">Password <span class="hint">(at least 8 characters)</span></label><input type="password" id="aPw" autocomplete="new-password" minlength="8"></div>' +
+          '<label class="check full"><input type="checkbox" id="aOk"> <span>I agree to the <a href="legal.html#terms" target="_blank" rel="noopener">terms</a> and <a href="legal.html#privacy" target="_blank" rel="noopener">privacy policy</a>.</span></label>' +
+          '<p class="err full" id="aErr" hidden></p><div class="full"><button class="btn" type="submit" style="width:100%">Create account</button></div></form>';
+      } else if (authMode === 'forgot') {
+        h += '<h2>Reset your password</h2><p class="muted small" style="margin-bottom:12px">We’ll email you a link to choose a new password.</p><form class="form" id="fForgot" novalidate><div class="field full"><label for="aEmail">Email</label><input type="email" id="aEmail" autocomplete="email"></div><p class="err full" id="aErr" hidden></p><div class="full actions"><button class="btn" type="submit">Send link</button><button class="linkish" type="button" data-act="mode" data-m="signin">Back to sign in</button></div></form>';
+      } else {
+        h += '<h2>Sign in</h2><form class="form" id="fIn" novalidate style="margin-top:10px">' +
+          '<div class="field full"><label for="aEmail">Email</label><input type="email" id="aEmail" autocomplete="email"></div>' +
+          '<div class="field full"><label for="aPw">Password</label><input type="password" id="aPw" autocomplete="current-password"></div>' +
+          '<p class="err full" id="aErr" hidden></p><div class="full actions"><button class="btn" type="submit">Sign in</button><button class="linkish" type="button" data-act="mode" data-m="forgot">Forgot your password?</button></div></form>';
+      }
+    }
+    return h + '</div>';
+  }
+
+  // ---------- signed in ----------
+  function tabs() {
+    var t = [['listings', 'My listings'], ['post', editing ? 'Edit listing' : 'Post a listing'], ['business', 'My business'], ['details', 'My details']];
+    return '<div class="seg" role="tablist" style="margin-bottom:16px">' + t.map(function (x) { return '<button type="button" role="tab" data-act="tab" data-t="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
+  }
+  function listingsView() {
+    var all = mine.listings.map(function (l) { return { k: 'part', r: l, title: l.part, sub: [l.ref, [l.year_from, l.make, l.model].filter(Boolean).join(' '), rand(l.price)], ph: l.photos[0] }; })
+      .concat(mine.vehicles.map(function (v) { return { k: 'vehicle', r: v, title: v.title, sub: ['Vehicle', rand(v.price), v.mileage ? Number(v.mileage).toLocaleString('en-ZA') + ' km' : ''], ph: v.photos[0] }; }));
+    var pend = all.filter(function (x) { return x.r.status === 'pending'; }).length;
+    var h = '<div class="head"><div><h2 style="font-size:22px;font-weight:800">My listings</h2><p class="muted small">' + all.length + ' listed' + (pend ? ', ' + pend + ' waiting for approval' : '') + '. Changes to a listing go back to our team to approve.</p></div><button class="btn" type="button" data-act="tab" data-t="post">Post a listing</button></div>';
+    if (!all.length) return h + '<div class="empty">You haven’t posted anything yet. <button class="linkish" type="button" data-act="tab" data-t="post">Post your first part</button></div>';
+    return h + '<div class="rows">' + all.map(function (x) {
+      var r = x.r, st = r.status, id = r.id;
+      var acts = '<button class="btn line sm" type="button" data-act="edit" data-k="' + x.k + '" data-id="' + id + '">Edit</button>';
+      if (st === 'approved') acts += '<button class="btn line sm" type="button" data-act="setst" data-st="sold" data-k="' + x.k + '" data-id="' + id + '">Mark sold</button><button class="btn line sm" type="button" data-act="setst" data-st="hidden" data-k="' + x.k + '" data-id="' + id + '">Hide</button>';
+      if (st === 'sold' || st === 'hidden') acts += '<button class="btn line sm" type="button" data-act="setst" data-st="pending" data-k="' + x.k + '" data-id="' + id + '">Relist</button>';
+      acts += '<button class="btn bad sm" type="button" data-act="del" data-k="' + x.k + '" data-id="' + id + '">Delete</button>';
+      return '<div class="row"><div class="thumb">' + (x.ph ? '<img src="' + esc(DB.photoUrl(x.ph)) + '" alt="">' : 'No photo') + '</div>' +
+        '<div><h3>' + esc(x.title) + '</h3><div class="meta">' + x.sub.filter(Boolean).map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>' +
+        '<div style="margin-top:6px">' + chip(st) + (r.featured ? ' <span class="status st-approved">Featured</span>' : '') + '</div>' +
+        (r.review_note && (st === 'rejected' || st === 'pending') ? '<p class="note" style="margin-top:8px"><b>Message from Majimbo’s:</b> ' + esc(r.review_note) + '</p>' : '') + '</div>' +
+        '<div class="side">' + acts + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  function photoBox() {
+    return '<div class="field full"><span class="lab">Photos <span class="hint">(up to 6; real photos of the actual part sell faster)</span></span><div class="photos" id="photos">' +
+      photos.map(function (p, i) { return '<div class="ph"><img src="' + esc(DB.photoUrl(p)) + '" alt="Photo ' + (i + 1) + '"><button type="button" data-act="rmphoto" data-i="' + i + '" aria-label="Remove photo ' + (i + 1) + '">×</button></div>'; }).join('') +
+      (photos.length < 6 ? '<label class="add-photo">+ Add photo<input type="file" id="pFile" accept="image/*" multiple></label>' : '') + '</div><p class="hint" id="pUp" hidden>Uploading…</p></div>';
+  }
+  function postView() {
+    var s = DB.state, p = s.profile || {}, pv = s.priv || {}, bz = mine.businesses;
+    var e = editing ? editing.r : null, kind = editing ? editing.k : postKind;
+    var asOpts = [['', 'Myself, as a private seller']].concat(bz.map(function (b) { return [String(b.id), b.name + (b.status === 'approved' ? '' : ' (waiting for approval)')]; }));
+    var h = '<div class="card"><div class="head"><div><h2>' + (e ? 'Edit ' + esc(e.ref || 'vehicle') : 'Post a listing') + '</h2><p class="muted small">Our team checks every listing before it goes live, usually within a day.' + (e ? ' Saving changes sends it back for approval.' : '') + '</p></div>' +
+      (e ? '<button class="btn line sm" type="button" data-act="canceledit">Cancel</button>' : (bz.some(function (b) { return b.status === 'approved'; }) ? '<div class="seg"><button type="button" data-act="kind" data-k="part" aria-pressed="' + (kind === 'part') + '">A part</button><button type="button" data-act="kind" data-k="vehicle" aria-pressed="' + (kind === 'vehicle') + '">A vehicle</button></div>' : '')) + '</div>';
+    if (kind === 'vehicle') {
+      var vb = bz.filter(function (b) { return b.status === 'approved'; });
+      h += '<form class="form" id="fVeh" novalidate>' +
+        '<div class="field full"><label for="vBiz">Business</label><select id="vBiz"' + (e ? ' disabled' : '') + '>' + opts(vb.map(function (b) { return [String(b.id), b.name]; }), e ? String(e.business_id) : '') + '</select></div>' +
+        '<div class="field full"><label for="vTitle">Title</label><input type="text" id="vTitle" maxlength="100" placeholder="e.g. 2015 Toyota Hilux 2.5 D-4D" value="' + esc(e ? e.title : '') + '"></div>' +
+        '<div class="field"><label for="vPrice">Price (R)</label><input type="number" id="vPrice" min="0" inputmode="numeric" value="' + esc(e ? e.price : '') + '"></div>' +
+        '<div class="field"><label for="vKm">Mileage (km)</label><input type="number" id="vKm" min="0" inputmode="numeric" value="' + esc(e && e.mileage != null ? e.mileage : '') + '"></div>' +
+        '<div class="field"><label for="vGear">Gearbox</label><select id="vGear">' + opts(['Manual', 'Automatic'], e ? e.gearbox : '', 'Choose') + '</select></div>' +
+        '<div class="field"><label for="vFuel">Fuel</label><select id="vFuel">' + opts(['Petrol', 'Diesel', 'Hybrid', 'Electric'], e ? e.fuel : '', 'Choose') + '</select></div>' +
+        '<div class="field"><label for="vHist">Service history</label><select id="vHist">' + opts(['Full', 'Partial', 'None'], e ? e.service_history : '', 'Choose') + '</select></div>' +
+        '<div class="field"><label for="vArea">Area</label><select id="vArea">' + opts(L.areas, e ? e.area : '', 'Same as business') + '</select></div>' +
+        '<div class="field full"><label for="vNotes">Notes</label><textarea id="vNotes" rows="3" maxlength="500">' + esc(e ? e.notes : '') + '</textarea></div>' +
+        photoBox() + '<p class="err full" id="fErr" hidden></p><div class="full actions"><button class="btn" type="submit">' + (e ? 'Save and send for approval' : 'Send for approval') + '</button></div></form>';
+      return h + '</div>';
+    }
+    h += '<form class="form" id="fPart" novalidate>' +
+      '<div class="field full"><label for="fAs">Selling as</label><select id="fAs"' + (e ? ' disabled' : '') + '>' + opts(asOpts, e ? String(e.business_id || '') : (bz.length ? String(bz[0].id) : '')) + '</select>' +
+        (bz.length ? '' : '<span class="hint">Run a shop, scrapyard or workshop? <button class="linkish" type="button" data-act="tab" data-t="business">Register your business</button> first.</span>') + '</div>' +
+      '<div class="field full"><label for="fPartN">Part</label><input type="text" id="fPartN" maxlength="80" placeholder="e.g. Left headlight" value="' + esc(e ? e.part : '') + '"></div>' +
+      '<div class="field"><label for="fCat">Category</label><select id="fCat">' + opts(L.categories, e ? e.category : '', 'Choose') + '</select></div>' +
+      '<div class="field"><label for="fCond">Condition</label><select id="fCond">' + opts(L.conditions, e ? e.condition : 'used') + '</select></div>' +
+      '<div class="field"><label for="fMake">Make</label><select id="fMake">' + opts(L.makes, e ? e.make : '', 'Choose') + '</select></div>' +
+      '<div class="field"><label for="fModel">Model</label><input type="text" id="fModel" maxlength="40" placeholder="e.g. Polo Vivo" value="' + esc(e ? e.model : '') + '"></div>' +
+      '<div class="field"><label for="fY1">Fits from year</label><input type="number" id="fY1" min="1950" max="2100" inputmode="numeric" value="' + esc(e && e.year_from || '') + '"></div>' +
+      '<div class="field"><label for="fY2">Fits to year</label><input type="number" id="fY2" min="1950" max="2100" inputmode="numeric" value="' + esc(e && e.year_to || '') + '"></div>' +
+      '<div class="field"><label for="fPrice">Price (R)</label><input type="number" id="fPrice" min="0" inputmode="numeric" value="' + esc(e ? e.price : '') + '"></div>' +
+      '<div class="field"><label for="fNeg">Price</label><select id="fNeg">' + opts([['yes', 'Open to offers'], ['no', 'Fixed']], e ? (e.negotiable ? 'yes' : 'no') : 'yes') + '</select></div>' +
+      '<div class="field"><label for="fPno">Part number <span class="hint">(optional)</span></label><input type="text" id="fPno" maxlength="40" value="' + esc(e ? e.part_number : '') + '"></div>' +
+      '<div class="field"><label for="fSrc">Where is it from?</label><select id="fSrc">' + opts(L.sources, e ? e.source : '', 'Choose') + '</select></div>' +
+      '<div class="field"><label for="fArea">Area</label><select id="fArea">' + opts(L.areas, e ? e.area : (p.area || ''), 'Choose') + '</select></div>' +
+      '<div class="field"><label for="fWa">WhatsApp for buyers</label><input type="tel" id="fWa" placeholder="082 000 0000" value="' + esc(fmtPhone(e ? e.whatsapp : (pv.phone || ''))) + '"></div>' +
+      '<div class="field full"><label for="fNotes">Notes</label><textarea id="fNotes" rows="3" maxlength="500" placeholder="Condition, what’s included, collection times">' + esc(e ? e.notes : '') + '</textarea></div>' +
+      photoBox() +
+      (e ? '' : '<label class="check full"><input type="checkbox" id="fOk"> <span>I own this part and have the right to sell it. It is not stolen. My WhatsApp number will be shown to buyers.</span></label>') +
+      '<p class="err full" id="fErr" hidden></p><div class="full actions"><button class="btn" type="submit">' + (e ? 'Save and send for approval' : 'Send for approval') + '</button></div></form>';
+    return h + '</div>';
+  }
+
+  function bizForm(b) {
+    b = b || {};
+    return '<form class="form" id="fBiz" novalidate data-id="' + esc(b.id || '') + '">' +
+      '<div class="field full"><label for="bName">Business name</label><input type="text" id="bName" maxlength="80" value="' + esc(b.name) + '"></div>' +
+      '<div class="field"><label for="bType">Type</label><select id="bType">' + opts(L.types, b.type, 'Choose') + '</select></div>' +
+      '<div class="field"><label for="bArea">Area</label><select id="bArea">' + opts(L.areas, b.area, 'Choose') + '</select></div>' +
+      '<div class="field full"><label for="bAddr">Street address</label><input type="text" id="bAddr" maxlength="160" value="' + esc(b.address) + '"></div>' +
+      '<div class="field"><label for="bPhone">Phone</label><input type="tel" id="bPhone" value="' + esc(fmtPhone(b.phone)) + '"></div>' +
+      '<div class="field"><label for="bWa">WhatsApp</label><input type="tel" id="bWa" value="' + esc(fmtPhone(b.whatsapp)) + '"></div>' +
+      '<div class="field full"><label for="bHours">Hours</label><input type="text" id="bHours" maxlength="80" placeholder="Mon to Sat, 08:00 to 17:00" value="' + esc(b.hours) + '"></div>' +
+      '<div class="field full"><label for="bDesc">What you sell, in one line</label><input type="text" id="bDesc" maxlength="300" value="' + esc(b.description) + '"></div>' +
+      '<div class="field full"><label for="bServ">Services <span class="hint">(separate with commas)</span></label><input type="text" id="bServ" maxlength="300" placeholder="New parts, Used original, Fitting" value="' + esc(b.services) + '"></div>' +
+      '<div class="field full"><span class="lab">Shop photo</span><div class="photos" id="photos">' + (photos[0] ? '<div class="ph"><img src="' + esc(DB.photoUrl(photos[0])) + '" alt="Shop photo"><button type="button" data-act="rmphoto" data-i="0" aria-label="Remove photo">×</button></div>' : '<label class="add-photo">+ Add photo<input type="file" id="pFile" accept="image/*"></label>') + '</div><p class="hint" id="pUp" hidden>Uploading…</p></div>' +
+      '<p class="err full" id="fErr" hidden></p><div class="full actions"><button class="btn" type="submit">' + (b.id ? 'Save changes' : 'Send for approval') + '</button>' + (b.id ? '<button class="btn line" type="button" data-act="bizcancel">Cancel</button>' : '') + '</div></form>';
+  }
+  var editBizId = null;
+  function businessView() {
+    var bz = mine.businesses;
+    var h = '<div class="stack">';
+    bz.forEach(function (b) {
+      if (editBizId === b.id) { h += '<div class="card"><h2>Edit ' + esc(b.name) + '</h2><p class="muted small" style="margin-bottom:12px">Your business stays live while our team checks the changes.</p>' + bizForm(b) + '</div>'; return; }
+      h += '<div class="card"><div class="head"><div><h2>' + esc(b.name) + '</h2><p class="muted small">' + esc([b.type, b.area].filter(Boolean).join(' · ')) + '</p></div><div class="actions">' + chip(b.status) + (b.verified ? '<span class="status st-verified">Verified</span>' : '') + '</div></div>' +
+        (b.review_note ? '<p class="note" style="margin-bottom:12px"><b>Message from Majimbo’s:</b> ' + esc(b.review_note) + '</p>' : '') +
+        (b.status === 'pending' ? '<p class="note" style="margin-bottom:12px">We’ll contact you to check your business before it goes live. You can post listings now; they’ll go live once your business is approved.</p>' : '') +
+        '<dl class="kv"><dt>Address</dt><dd>' + esc(b.address || 'Not added') + '</dd><dt>Phone</dt><dd>' + esc(fmtPhone(b.phone) || 'Not added') + '</dd><dt>WhatsApp</dt><dd>' + esc(fmtPhone(b.whatsapp) || 'Not added') + '</dd><dt>Hours</dt><dd>' + esc(b.hours || 'Not added') + '</dd></dl>' +
+        '<div class="actions" style="margin-top:12px"><button class="btn line sm" type="button" data-act="bizedit" data-id="' + b.id + '">Edit details</button><a class="btn line sm" href="./#register" >Ask about advertising packages</a></div>' +
+        (!b.verified ? '<p class="hint" style="margin-top:10px">To get the Verified badge we check your CIPC registration or trading licence, the owner’s ID and your premises.</p>' : '') + '</div>';
+    });
+    if (!bz.length) h += '<div class="card"><h2>Register your business</h2><p class="muted small" style="margin-bottom:12px">Spares shops, scrapyards, workshops and dealers can list for free during the pilot. We check every business before it goes live.</p>' + bizForm(null) + '</div>';
+    return h + '</div>';
+  }
+
+  function detailsView() {
+    var p = DB.state.profile || {}, pv = DB.state.priv || {}, t = DB.trust(p);
+    return '<div class="stack"><div class="card"><h2>My details</h2><p class="muted small" style="margin-bottom:12px">Signed in as ' + esc(DB.state.user.email) + '. Your phone number and email are never shown publicly.</p>' +
+      '<form class="form" id="fMe" novalidate>' +
+      '<div class="field full"><label for="mName">Full name</label><input type="text" id="mName" maxlength="80" value="' + esc(p.full_name) + '"></div>' +
+      '<div class="field"><label for="mPhone">WhatsApp number</label><input type="tel" id="mPhone" value="' + esc(fmtPhone(pv.phone)) + '"></div>' +
+      '<div class="field"><label for="mArea">Area</label><select id="mArea">' + opts(L.areas, p.area, 'Choose') + '</select></div>' +
+      '<div class="field full"><label for="mAbout">About you <span class="hint">(shown on your seller profile; adds to your trust rating)</span></label><textarea id="mAbout" rows="2" maxlength="300">' + esc(p.about) + '</textarea></div>' +
+      '<div class="field full"><span class="lab">Profile photo</span><div class="photos" id="photos">' + (photos[0] ? '<div class="ph"><img src="' + esc(DB.photoUrl(photos[0])) + '" alt="Profile photo"><button type="button" data-act="rmphoto" data-i="0" aria-label="Remove photo">×</button></div>' : '<label class="add-photo">+ Add photo<input type="file" id="pFile" accept="image/*"></label>') + '</div><p class="hint" id="pUp" hidden>Uploading…</p></div>' +
+      '<p class="hint full">Changing your number means our team has to confirm it again.</p>' +
+      '<p class="err full" id="fErr" hidden></p><div class="full"><button class="btn" type="submit">Save</button></div></form></div>' +
+      '<div class="card"><h2>Your trust rating: ' + t.score + ' out of 100</h2><p class="muted small" style="margin-bottom:10px">Buyers see this on your private listings. Share more about yourself and get good ratings after sales to raise it. To get your ID or address checked, message customer care.</p>' +
+      '<dl class="kv">' + t.parts.map(function (r) { return '<dt>' + (r[1] ? '✓ ' : '○ ') + esc(r[0]) + '</dt><dd><b>' + r[1] + ' / ' + r[2] + '</b></dd>'; }).join('') + '</dl>' +
+      (p.status === 'watch' ? '<p class="note" style="margin-top:12px">Your account is under review. Contact customer care if you have questions.</p>' : '') +
+      (p.status === 'suspended' ? '<p class="note" style="margin-top:12px">Your account is suspended, so your listings are hidden. Contact customer care.</p>' : '') + '</div></div>';
+  }
+
+  function render() {
+    nav();
+    var s = DB.state;
+    if (!s.user || authMode === 'newpw' || DB.recovery) { $('#main').innerHTML = authView(); return; }
+    var hello = '<div class="head"><div><h1 style="font-size:26px;font-weight:800">Hi ' + esc((s.profile && s.profile.full_name || '').split(' ')[0] || 'there') + '</h1><p class="muted small">Manage your listings and business on Majimbo’s.</p></div></div>';
+    var body = tab === 'post' ? postView() : tab === 'business' ? businessView() : tab === 'details' ? detailsView() : listingsView();
+    $('#main').innerHTML = hello + tabs() + body;
+  }
+  function go(t) {
+    tab = t; if (t !== 'post') editing = null;
+    if (t === 'details') photos = DB.state.profile && DB.state.profile.photo ? [DB.state.profile.photo] : [];
+    else if (t === 'business') { photos = []; editBizId = null; }
+    else if (t === 'post' && !editing) photos = [];
+    history.replaceState(null, '', '#' + t); render(); window.scrollTo(0, 0);
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', async function (e) {
+    var t = e.target.closest('[data-act]'); if (!t) return;
+    var a = t.dataset.act, k = t.dataset.k, id = Number(t.dataset.id);
+    var table = k === 'vehicle' ? 'vehicles' : 'listings';
+    if (a === 'mode') { authMode = t.dataset.m; render(); var f = $('#main input'); if (f) f.focus(); }
+    else if (a === 'signout') { await DB.signOut(); location.href = './'; }
+    else if (a === 'tab') go(t.dataset.t);
+    else if (a === 'kind') { postKind = k; photos = []; render(); }
+    else if (a === 'edit') {
+      var r = (k === 'vehicle' ? mine.vehicles : mine.listings).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+      editing = { k: k, r: r }; photos = r.photos.slice(); tab = 'post'; history.replaceState(null, '', '#post'); render(); window.scrollTo(0, 0);
+    }
+    else if (a === 'canceledit') { editing = null; go('listings'); }
+    else if (a === 'setst') {
+      var res = await DB.sb.from(table).update({ status: t.dataset.st }).eq('id', id).select().single();
+      if (res.error) return toast(DB.friendly(res.error));
+      toast(t.dataset.st === 'pending' ? 'Sent to our team to relist.' : t.dataset.st === 'sold' ? 'Marked as sold. Congratulations!' : 'Hidden from the site.');
+      await loadMine(); render();
+    }
+    else if (a === 'del') {
+      if (!confirm('Delete this listing for good?')) return;
+      var d = await DB.sb.from(table).delete().eq('id', id);
+      if (d.error) return toast(DB.friendly(d.error));
+      toast('Deleted.'); await loadMine(); render();
+    }
+    else if (a === 'rmphoto') { photos.splice(Number(t.dataset.i), 1); var box = $('#photos'); if (box) rerenderPhotos(); }
+    else if (a === 'bizedit') { editBizId = id; var b = mine.businesses.filter(function (x) { return x.id === id; })[0]; photos = b && b.photo ? [b.photo] : []; render(); }
+    else if (a === 'bizcancel') { editBizId = null; photos = []; render(); }
+  });
+  function rerenderPhotos() {
+    // keep typed values: re-render only the photo box
+    var holder = $('#photos').closest('.field');
+    var tmp = document.createElement('div');
+    tmp.innerHTML = tab === 'post' ? photoBox() : (photos[0] ? '<div class="field full"><span class="lab">Photo</span><div class="photos" id="photos"><div class="ph"><img src="' + esc(DB.photoUrl(photos[0])) + '" alt="Photo"><button type="button" data-act="rmphoto" data-i="0" aria-label="Remove photo">×</button></div></div><p class="hint" id="pUp" hidden>Uploading…</p></div>' : '<div class="field full"><span class="lab">Photo</span><div class="photos" id="photos"><label class="add-photo">+ Add photo<input type="file" id="pFile" accept="image/*"></label></div><p class="hint" id="pUp" hidden>Uploading…</p></div>');
+    holder.replaceWith(tmp.firstChild);
+  }
+  document.addEventListener('change', async function (e) {
+    if (e.target.id !== 'pFile') return;
+    var files = Array.prototype.slice.call(e.target.files || []), max = tab === 'post' ? 6 : 1;
+    files = files.slice(0, max - photos.length);
+    if (!files.length) return;
+    $('#pUp').hidden = false;
+    try { for (var i = 0; i < files.length; i++) photos.push(await DB.upload(files[i])); }
+    catch (x) { toast(DB.friendly(x)); }
+    rerenderPhotos();
+  });
+
+  document.addEventListener('submit', async function (e) {
+    var f = e.target; e.preventDefault();
+    try {
+      if (f.id === 'fIn') {
+        if (err('aErr', !val('aEmail') || !val('aPw') ? 'Enter your email and password.' : '')) return;
+        busy(f, true); await DB.signIn(val('aEmail'), $('#aPw').value); await loadMine(); go(tab);
+      }
+      if (f.id === 'fUp') {
+        var ph = normPhone(val('aPhone'));
+        if (err('aErr', !val('aName') ? 'Add your full name.' : !ph ? 'Enter a 10-digit WhatsApp number, like 082 123 4567.' : !/^\S+@\S+\.\S+$/.test(val('aEmail')) ? 'Check your email address.' : $('#aPw').value.length < 8 ? 'Use a password of at least 8 characters.' : !$('#aOk').checked ? 'Tick the box to agree to the terms.' : '')) return;
+        busy(f, true);
+        var d = await DB.signUp({ email: val('aEmail'), password: $('#aPw').value, name: val('aName'), phone: ph, area: val('aArea') });
+        if (!d.session) { $('#main').innerHTML = '<div class="card narrow"><h2>Check your email</h2><p class="muted">We sent a link to ' + esc(val('aEmail') || 'your email') + '. Open it to confirm your account, then sign in.</p></div>'; return; }
+        await loadMine(); go('listings'); toast('Welcome to Majimbo’s!');
+      }
+      if (f.id === 'fForgot') {
+        if (err('aErr', !/^\S+@\S+\.\S+$/.test(val('aEmail')) ? 'Check your email address.' : '')) return;
+        busy(f, true); await DB.resetPassword(val('aEmail'));
+        $('#main').innerHTML = '<div class="card narrow"><h2>Check your email</h2><p class="muted">If there’s an account for that address, we’ve sent a link to choose a new password.</p></div>';
+      }
+      if (f.id === 'fNewPw') {
+        if (err('aErr', $('#aPw').value.length < 8 ? 'Use a password of at least 8 characters.' : '')) return;
+        busy(f, true); await DB.setPassword($('#aPw').value); DB.recovery = false; authMode = 'signin';
+        history.replaceState(null, '', location.pathname); toast('Password saved.'); await DB.refresh(); await loadMine(); go('listings');
+      }
+      if (f.id === 'fMe') {
+        var mp = normPhone(val('mPhone'));
+        if (err('fErr', !val('mName') ? 'Add your full name.' : val('mPhone') && !mp ? 'Enter a 10-digit number, like 082 123 4567.' : '')) return;
+        busy(f, true);
+        var uid = DB.state.user.id;
+        var r1 = await DB.sb.from('profiles').update({ full_name: val('mName'), area: val('mArea'), about: val('mAbout'), photo: photos[0] || '' }).eq('id', uid);
+        if (r1.error) throw r1.error;
+        if (mp !== normPhone(DB.state.priv && DB.state.priv.phone)) { var r2 = await DB.sb.from('profile_private').update({ phone: mp }).eq('id', uid); if (r2.error) throw r2.error; }
+        await DB.refresh(); toast('Saved.'); render();
+      }
+      if (f.id === 'fBiz') {
+        var bp = normPhone(val('bPhone')), bw = normPhone(val('bWa'));
+        if (err('fErr', !val('bName') ? 'Add the business name.' : !val('bType') ? 'Choose the type of business.' : !val('bArea') ? 'Choose the area.' : !bp && !bw ? 'Add a phone or WhatsApp number so buyers can reach you.' : '')) return;
+        busy(f, true);
+        var row = { name: val('bName'), type: val('bType'), area: val('bArea'), address: val('bAddr'), phone: bp, whatsapp: bw, hours: val('bHours'), description: val('bDesc'), services: val('bServ'), photo: photos[0] || '' };
+        var bid = Number(f.dataset.id);
+        var rb = bid ? await DB.sb.from('businesses').update(row).eq('id', bid) : await DB.sb.from('businesses').insert(row);
+        if (rb.error) throw rb.error;
+        editBizId = null; photos = []; await loadMine(); render();
+        toast(bid ? 'Saved. Our team will check the changes.' : 'Sent! We’ll contact you to check your business.');
+      }
+      if (f.id === 'fPart') {
+        var y1 = Number(val('fY1')) || null, y2 = Number(val('fY2')) || null, wa = normPhone(val('fWa')), price = Number(val('fPrice'));
+        var isPriv = !val('fAs') && !editing || (editing && !editing.r.business_id);
+        if (err('fErr', !val('fPartN') ? 'Say which part it is.' : !val('fCat') ? 'Choose a category.' : !val('fMake') ? 'Choose the make it fits.' : !(price >= 0) || val('fPrice') === '' ? 'Add a price.' : y1 && y2 && y2 < y1 ? 'The “to” year is before the “from” year.' : (y1 && (y1 < 1950 || y1 > 2100)) || (y2 && (y2 < 1950 || y2 > 2100)) ? 'Check the years.' : isPriv && !wa ? 'Add a WhatsApp number so buyers can reach you.' : val('fWa') && !wa ? 'Enter a 10-digit WhatsApp number.' : isPriv && val('fCond') === 'used' && !val('fSrc') ? 'Tell us where the used part came from.' : !editing && !$('#fOk').checked ? 'Tick the box to confirm you own the part.' : '')) return;
+        busy(f, true);
+        var lr = { part: val('fPartN'), category: val('fCat'), condition: val('fCond'), make: val('fMake'), model: val('fModel'), year_from: y1, year_to: y2, price: price, negotiable: val('fNeg') === 'yes', part_number: val('fPno'), source: val('fSrc'), area: val('fArea'), whatsapp: wa, notes: val('fNotes'), photos: photos };
+        var res = editing ? await DB.sb.from('listings').update(lr).eq('id', editing.r.id) : await DB.sb.from('listings').insert(Object.assign({ business_id: val('fAs') ? Number(val('fAs')) : null }, lr));
+        if (res.error) throw res.error;
+        toast(editing ? 'Saved. It’s back with our team for approval.' : 'Sent! We’ll check it and put it live soon.');
+        editing = null; photos = []; await loadMine(); go('listings');
+      }
+      if (f.id === 'fVeh') {
+        var vp = Number(val('vPrice'));
+        if (err('fErr', val('vTitle').length < 4 ? 'Add a title, like 2015 Toyota Hilux 2.5 D-4D.' : val('vPrice') === '' || !(vp >= 0) ? 'Add a price.' : !editing && !val('vBiz') ? 'Choose the business.' : '')) return;
+        busy(f, true);
+        var vr = { title: val('vTitle'), price: vp, mileage: val('vKm') ? Number(val('vKm')) : null, gearbox: val('vGear'), fuel: val('vFuel'), service_history: val('vHist'), area: val('vArea'), notes: val('vNotes'), photos: photos };
+        var rv = editing ? await DB.sb.from('vehicles').update(vr).eq('id', editing.r.id) : await DB.sb.from('vehicles').insert(Object.assign({ business_id: Number(val('vBiz')) }, vr));
+        if (rv.error) throw rv.error;
+        toast('Sent! We’ll check it and put it live soon.'); editing = null; photos = []; await loadMine(); go('listings');
+      }
+    } catch (x) {
+      busy(f, false);
+      var m = DB.friendly(x);
+      if (document.getElementById('fErr')) err('fErr', m); else if (document.getElementById('aErr')) err('aErr', m); else toast(m);
+    }
+  });
+
+  DB.ready.then(async function () { await loadMine(); render(); });
+  var lastUid = null;
+  DB.onChange(function (s) { var u = s.user ? s.user.id : null; if (s.ready && u !== lastUid) { lastUid = u; loadMine().then(render); } });
+})();
+</script>
+</body>
+</html>
