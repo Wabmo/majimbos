@@ -353,6 +353,18 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .ph .tag { z-index: 1; }
 .verified { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--new); vertical-align: middle; }
 .verified svg.i { width: 15px; height: 15px; }
+.trust { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; vertical-align: middle; white-space: nowrap; }
+.trust svg.i { width: 14px; height: 14px; }
+.trust.t-top, .trust.t-good { color: var(--new); } .trust.t-mid { color: var(--used); } .trust.t-new { color: var(--muted); } .trust.t-watch { color: var(--danger); }
+.meter { height: 10px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
+.tlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.tlist li { display: flex; justify-content: space-between; gap: 10px; }
+.tlist li.no { color: var(--muted); }
+.disclaim { background: var(--soft); border-left: 4px solid var(--after); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; color: var(--ink2); }
+.stars { display: flex; gap: 6px; flex-wrap: wrap; }
+.field .stars label { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 999px; cursor: pointer; font-weight: 700; }
+.stars input { accent-color: var(--blue); }
 .foot-links { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .foot-links a, .foot-links button { color: var(--ink2); font: inherit; font-weight: 600; font-size: 13px; background: none; border: 0; padding: 10px 0; cursor: pointer; text-decoration: none; }
 .foot-links a:hover, .foot-links button:hover { color: var(--blue); text-decoration: underline; }
@@ -425,7 +437,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 <footer class="foot">
   <div class="wrap">
     <span class="plate sm" aria-hidden="true"><span class="bolt"></span><span class="plate-txt"><b>MAJIMBO'S</b><small>PARTS · SPARES · VEHICLES</small></span><span class="bolt"></span></span>
-    <nav class="foot-links" aria-label="More from Majimbo's"><button type="button" data-act="register">Register your business</button><button type="button" data-act="request">Request a part</button><a href="legal.html#privacy">Privacy policy</a><a href="legal.html#terms">Terms of use</a><a href="legal.html#safety">Safety tips</a></nav>
+    <nav class="foot-links" aria-label="More from Majimbo's"><button type="button" data-act="register">Register your business</button><button type="button" data-act="private">Sell as a private seller</button><button type="button" data-act="request">Request a part</button><a href="legal.html#privacy">Privacy policy</a><a href="legal.html#terms">Terms of use</a><a href="legal.html#safety">Safety tips</a></nav>
     <span id="footNote">Majimbo's (MJB). Vehicle parts, spares and vehicles, South Africa.</span>
   </div>
 </footer>
@@ -574,7 +586,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   var LISTINGS = [
     L('e1', 'Alternator', 'Electrical', 'Toyota', 'Hilux', 2005, 2015, 'used', 1200, true, 'Kwena Auto Spares', 'Lenasia', 'Tested and working.', 1),
     L('e2', 'Front brake pads, set', 'Brakes', 'Volkswagen', 'Polo Vivo', 2010, 2017, 'after', 380, false, 'Kwena Auto Spares', 'Lenasia', 'Boxed, never fitted.'),
-    L('e3', 'Headlight, left', 'Lights', 'Volkswagen', 'Polo', 2010, 2017, 'used', 950, true, 'Private seller', 'Soweto', 'Clear lens, all mounting tabs intact.', 1),
+    L('e3', 'Headlight, left', 'Lights', 'Volkswagen', 'Polo', 2010, 2017, 'used', 950, true, 'Thabo M.', 'Soweto', 'Clear lens, all mounting tabs intact.', 1),
     L('e4', 'Clutch kit', 'Gearbox and clutch', 'Toyota', 'Quantum', 2005, 2018, 'new', 2400, false, 'Kwena Auto Spares', 'Lenasia', 'Plate, pressure plate and release bearing.', 1),
     L('e5', 'Radiator', 'Cooling', 'Ford', 'Ranger', 2012, 2019, 'after', 1650, false, 'Kwena Auto Spares', 'Lenasia', 'Manual gearbox models.'),
     L('e6', 'Rear bumper', 'Body panels', 'Toyota', 'Corolla', 2008, 2013, 'used', 1100, true, 'Ridgeway Salvage', 'Soweto', 'Silver. Light scratches, no cracks.', 1),
@@ -583,7 +595,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
     L('e9', 'Side mirror, right', 'Body panels', 'Ford', 'Fiesta', 2009, 2017, 'after', 520, false, 'Kwena Auto Spares', 'Lenasia', 'Electric adjust, unpainted cover.'),
     L('e10', 'Gearbox, 5-speed manual', 'Gearbox and clutch', 'Volkswagen', 'Citi Golf', 1990, 2009, 'used', 3500, true, 'Ridgeway Salvage', 'Soweto', 'All gears select cleanly. Come and see it before you buy.', 1),
     L('e11', 'Fuel pump', 'Fuel system', 'Toyota', 'Etios', 2012, 2020, 'new', 780, false, 'Kwena Auto Spares', 'Lenasia', 'In-tank pump.', 1),
-    L('e12', 'Tail light, left', 'Lights', 'Isuzu', 'KB', 2007, 2012, 'used', 450, true, 'Private seller', 'Johannesburg South', 'No cracks. Bulb holders included.'),
+    L('e12', 'Tail light, left', 'Lights', 'Isuzu', 'KB', 2007, 2012, 'used', 450, true, 'Lerato K.', 'Johannesburg South', 'No cracks. Bulb holders included.'),
     L('e13', 'Canopy, full size', 'Accessories', 'Toyota', 'Hilux', 2016, 2024, 'used', 8500, true, 'Private seller', 'Roodepoort', 'White, with keys. Rubber seals in good shape.'),
     L('e14', 'Tow bar', 'Accessories', 'Ford', 'Ranger', 2012, 2022, 'new', 3200, false, 'Kwena Auto Spares', 'Lenasia', 'Fitting can be arranged.'),
     L('e15', 'Alloy wheels 15", set of 4', 'Wheels and tyres', 'Volkswagen', 'Polo Vivo', 2010, 2018, 'used', 4800, true, 'Ubuntu Tyre & Rim', 'Lenasia', 'No buckles. Tyres not included.'),
@@ -597,12 +609,17 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
     { id: 'v3', title: '2017 Ford Figo 1.5', km: 98000, price: 109900, gear: 'Manual', fuel: 'Petrol', hist: 'Full', area: 'Johannesburg South', dealer: 'Crestline Motors' },
     { id: 'v4', title: '2014 Hyundai i20 1.4', km: 121000, price: 94900, gear: 'Automatic', fuel: 'Petrol', hist: 'Full', area: 'Johannesburg South', dealer: 'Crestline Motors' }
   ];
+  var SELLERS = [
+    { id: 's1', name: 'Thabo M.', area: 'Soweto', wa: '', phoneOk: true, idOk: true, addrOk: true, photo: '', about: 'Weekend mechanic. I strip Polos and Golfs and sell the good parts.', joined: 'Nov 2026', sales: 7, rating: 4.7, reviews: 6, status: '' },
+    { id: 's2', name: 'Lerato K.', area: 'Johannesburg South', wa: '', phoneOk: true, idOk: false, addrOk: false, photo: '', about: '', joined: 'Dec 2026', sales: 1, rating: 5, reviews: 1, status: '' }
+  ];
+  SELLERS.forEach(function (x) { x.example = true; });
   BIZ.forEach(function (b) { b.example = true; });
   LISTINGS.forEach(function (l, i) { l.example = true; l.order = i; });
   VEHICLES.forEach(function (v) { v.example = true; });
-  var hasSheets = !!(CFG.sheets.businesses || CFG.sheets.listings || CFG.sheets.vehicles);
+  var hasSheets = !!(CFG.sheets.businesses || CFG.sheets.listings || CFG.sheets.vehicles || CFG.sheets.sellers);
   var REAL = false, loading = hasSheets, loadFailed = false;
-  if (hasSheets || CFG.showExamples === false) { BIZ = []; LISTINGS = []; VEHICLES = []; }
+  if (hasSheets || CFG.showExamples === false) { BIZ = []; LISTINGS = []; VEHICLES = []; SELLERS = []; }
   var MODS = {
     bakkie: [['Canopy', 'Keeps tools and loads dry and locked away.', 'canopy'], ['Tow bar', 'For trailers and bike racks. Have it fitted and certified.', 'tow bar'], ['All-terrain tyres', 'Better grip on gravel and farm roads.', 'all-terrain'], ['Load bin liner', 'Protects the bin from scratches and rust.', 'bin liner'], ['LED spotlights', 'More light on dark rural roads. Check the fitting is legal.', 'spotlight']],
     suv: [['Roof rack', 'Extra space for luggage and camping gear.', 'roof rack'], ['Tow bar', 'For trailers and caravans. Have it fitted and certified.', 'tow bar'], ['All-terrain tyres', 'Better grip off the tar.', 'all-terrain'], ['Side steps', 'Easier to climb in and out.', 'side steps']],
@@ -675,6 +692,35 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
     return '<div class="ph' + (u ? ' photo' : '') + '">' + (extra || '') + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy">' : ic(icon) + '<span>' + esc(label) + '</span>') + '</div>';
   }
   function verified(b) { return b && b.verified ? ' <span class="verified">' + ic('shield') + 'Verified</span>' : ''; }
+  function sellerByName(n) { return SELLERS.filter(function (x) { return lc(x.name) === lc(n); })[0]; }
+  function suspended(x) { return /^(suspend|ban|block|removed)/i.test(String(x && x.status || '')); }
+  function watched(x) { return /^(watch|review|warn)/i.test(String(x && x.status || '')); }
+  // Trust score out of 100. 10 for joining, up to 50 for details the seller shares and we check, up to 40 from real sales and buyer ratings.
+  function trustParts(x) {
+    var rv = Math.max(0, x.reviews || 0), rt = Math.min(5, Math.max(1, x.rating || 1));
+    return [
+      ['Joined Majimbo’s', 10, 10],
+      ['Phone number confirmed', x.phoneOk ? 10 : 0, 10],
+      ['ID checked by our team', x.idOk ? 20 : 0, 20],
+      ['Address or area confirmed', x.addrOk ? 10 : 0, 10],
+      ['Profile photo', x.photo ? 5 : 0, 5],
+      ['About section filled in', x.about ? 5 : 0, 5],
+      ['Buyer ratings', rv ? Math.round(25 * (rt - 1) / 4 * Math.min(rv, 10) / 10) : 0, 25],
+      ['Completed sales', Math.min(15, Math.round(Math.max(0, x.sales || 0) * 1.5)), 15]
+    ];
+  }
+  function trustScore(x) { return trustParts(x).reduce(function (a, r) { return a + r[1]; }, 0); }
+  function trustLevel(x) {
+    if (watched(x)) return { k: 'watch', t: 'Under review' };
+    var n = trustScore(x);
+    return n >= 80 ? { k: 'top', t: 'Highly trusted' } : n >= 60 ? { k: 'good', t: 'Trusted' } : n >= 35 ? { k: 'mid', t: 'Building trust' } : { k: 'new', t: 'New seller' };
+  }
+  function trustBadge(x, short) {
+    if (!x) return ' <span class="trust t-new">' + ic('user') + (short ? 'Not rated' : 'Private seller, not rated') + '</span>';
+    var lv = trustLevel(x);
+    return ' <span class="trust t-' + lv.k + '">' + ic(lv.k === 'watch' ? 'shield' : 'star') + (x.reviews && !short ? (Math.round(x.rating * 10) / 10) + ' · ' : '') + esc(lv.t) + '</span>';
+  }
+  var privNote = '<div class="disclaim"><b>Private seller.</b> This person is not a registered business, so the Consumer Protection Act’s warranty and return rights may not apply. Majimbo’s doesn’t inspect parts or hold payments. Check the part and the seller’s trust rating before you pay, meet in a public place, and report anything suspicious.</div>';
   function track(name) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) {} }
   function waBtn(url, label, cls, ev) { return '<a class="btn ' + (cls || '') + '" href="' + esc(url) + '" target="_blank" rel="noopener" data-track="' + esc(ev || 'whatsapp') + '">' + ic('chat', 18) + esc(label) + '</a>'; }
   function contactBtns(b, text, label, ev) {
@@ -840,7 +886,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
       '<div class="item-body"><h3><button class="open" type="button" data-act="item" data-id="' + esc(l.id) + '">' + esc(l.title) + '</button></h3>' +
       '<p class="fits">' + esc(fitsText(l)) + '</p>' +
       '<div class="between"><span class="price">' + rand(l.price) + '</span><span class="badge cond-' + l.cond + '">' + COND[l.cond] + '</span></div>' +
-      '<div class="meta"><span>' + esc(l.seller) + '</span><span>' + esc(l.area) + '</span></div></div></article>';
+      '<div class="meta"><span>' + esc(l.seller) + (l.priv ? trustBadge(l.ps, true) : '') + '</span><span>' + esc(l.area) + '</span></div></div></article>';
   }
   function renderFeatured() {
     var f = LISTINGS.filter(function (l) { return l.featured; }).slice(0, 12), latest = !f.length;
@@ -939,7 +985,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   function openItem(id) {
     var l = byId(LISTINGS, id); if (!l) return;
     var b = l.biz || bizByName(l.seller);
-    var waN = l.sellerWa || bizWaNum(b);
+    var waN = l.sellerWa || bizWaNum(b) || (l.ps && l.ps.wa) || '';
     curItem = { l: l, wa: waN };
     var ask = 'Hi, I saw your ' + l.title + ' (' + l.ref + ') for ' + rand(l.price) + ' on Majimbo’s. Is it still available?';
     var link = siteUrl() ? siteUrl() + '#item-' + encodeURIComponent(l.ref) : '';
@@ -953,10 +999,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
       ph(l.photo, CAT_IC[l.cat], 'Part photo') +
       '<div><h2 id="mTitle">' + esc(l.title) + '</h2><p class="muted">Fits ' + esc(fitsText(l)) + '</p></div>' +
       '<div class="between"><span class="price lg">' + rand(l.price) + '</span><span class="badge cond-' + l.cond + '">' + COND[l.cond] + '</span></div>' +
-      kv([['Category', esc(l.cat)], ['Seller', esc(l.seller) + verified(b)], ['Area', esc(l.area)], ['Price', l.neg ? 'Open to offers' : 'Fixed'], ['Notes', esc(l.note)]]) +
+      kv([['Category', esc(l.cat)], ['Seller', esc(l.seller) + (l.priv ? trustBadge(l.ps) : verified(b))], ['Area', esc(l.area)], ['Price', l.neg ? 'Open to offers' : 'Fixed'], ['Notes', esc(l.note)]]) +
       (l.neg && (waN || l.example) ? '<form class="offer" id="fOffer" novalidate><div class="field"><label for="oAmt">Your offer in rand</label><input type="number" id="oAmt" min="1" step="1" inputmode="numeric" placeholder="' + Math.round(l.price * 0.9) + '"></div><button class="btn line" type="submit">Make an offer</button></form>' : '') +
       '<div id="oSaid" hidden></div>' +
+      (l.priv ? privNote : '') +
       '<div class="actions">' + main + (b ? '<button class="btn line" type="button" data-act="biz" data-id="' + b.id + '">' + ic('store', 18) + 'View seller</button>' : '') +
+        (l.ps ? '<button class="btn line" type="button" data-act="seller" data-id="' + l.ps.id + '" data-ref="' + esc(l.ref) + '">' + ic('user', 18) + 'Seller’s trust rating</button>' : '') +
         (link ? waBtn('https://wa.me/?text=' + encodeURIComponent(l.title + ' for ' + rand(l.price) + ' on Majimbo’s: ' + link), 'Share', 'line', 'share-' + l.ref) : '') + '</div>' +
       safety + '<p class="muted" style="font-size:13px">Something wrong with this listing? ' + report + '</p>');
   }
@@ -1005,11 +1053,62 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
         '<div class="full actions"><button class="btn" type="submit">' + ic('send', 18) + 'Continue</button></div>' +
       '</form><div id="kOut"></div>');
   }
-  var INTERESTS = ['Free listing', 'Wallboard advert', 'Featured items', 'Selling vehicles', 'Not sure yet'];
+  function openSeller(id, ref) {
+    var x = byId(SELLERS, id); if (!x) return;
+    var n = trustScore(x), lv = trustLevel(x);
+    var rows = trustParts(x).map(function (r) { return '<li class="' + (r[1] ? '' : 'no') + '"><span>' + (r[1] ? '✓ ' : '○ ') + esc(r[0]) + '</span><b>' + r[1] + ' / ' + r[2] + '</b></li>'; }).join('');
+    var waN = x.wa ? waUrl(x.wa, 'Hi, I found you on Majimbo’s.') : '';
+    openModal(mHead('Private seller' + (x.example ? ' · Example' : '')) +
+      '<div class="between"><div><h2 id="mTitle">' + esc(x.name) + '</h2><p class="muted">' + esc([x.area, x.joined ? 'Joined ' + x.joined : ''].filter(Boolean).join(' · ')) + '</p></div>' + trustBadge(x) + '</div>' +
+      (x.about ? '<p>' + esc(x.about) + '</p>' : '') +
+      (lv.k === 'watch' ? '<div class="disclaim"><b>Under review.</b> Our team is looking into this seller. Be extra careful, and don’t pay before you have the part in your hands.</div>' : '') +
+      '<div>' + sectionH('Trust rating: ' + n + ' out of 100') + '<div class="meter" role="img" aria-label="' + n + ' out of 100"><span style="width:' + n + '%"></span></div></div>' +
+      kv([['Buyer rating', x.reviews ? (Math.round(x.rating * 10) / 10) + ' out of 5, from ' + x.reviews + (x.reviews === 1 ? ' rating' : ' ratings') : 'No ratings yet'], ['Sales on Majimbo’s', String(x.sales || 0)]]) +
+      '<ul class="tlist">' + rows + '</ul>' +
+      '<p class="hint">Sellers raise their rating by sharing more about themselves (we confirm the details) and by getting good ratings from buyers after a sale.</p>' +
+      privNote +
+      '<div class="actions">' + (waN ? waBtn(waN, 'WhatsApp the seller', '', 'wa-seller') : '') +
+        '<button class="btn line" type="button" data-act="rate" data-id="' + x.id + '" data-ref="' + esc(ref || '') + '">' + ic('star', 18) + 'Rate this seller</button>' +
+        '<button class="btn line" type="button" data-act="contact" data-topic="Reporting a scam or suspicious listing">' + ic('shield', 18) + 'Report</button></div>');
+  }
+  var curRate = null;
+  function openRate(id, ref) {
+    var x = byId(SELLERS, id); if (!x) return; curRate = x;
+    openModal(mHead('Rate a seller') +
+      '<div><h2 id="mTitle">How was your deal with ' + esc(x.name) + '?</h2><p class="muted">Our team checks every rating before it counts, so fake ratings don’t get through.</p></div>' +
+      '<form class="form" id="fRate" novalidate>' +
+        '<div class="field full"><span class="lab">Your rating</span><div class="stars">' + [5, 4, 3, 2, 1].map(function (k) { return '<label><input type="radio" name="tStar" value="' + k + '"> ' + k + ' ★</label>'; }).join('') + '</div></div>' +
+        '<div class="field"><label for="tDeal">Did you buy?</label><select id="tDeal">' + opts(['Yes, I bought the part', 'We met but I didn’t buy', 'The seller didn’t show up', 'We only chatted'], '', '') + '</select></div>' +
+        '<div class="field"><label for="tRef">Listing ref <span class="hint">(if you have it)</span></label><input type="text" id="tRef" maxlength="20" value="' + esc(ref || '') + '" placeholder="MJB-1001"></div>' +
+        '<div class="field full"><label for="tSay">What happened?</label><textarea id="tSay" rows="3" maxlength="400" placeholder="e.g. Part was as described, seller was on time"></textarea></div>' +
+        '<label class="consent full"><input type="checkbox" id="tOk"> <span>This rating is honest and about a real deal. Majimbo’s may show it on the seller’s profile without my phone number.</span></label>' +
+        '<p class="err full" id="tErr" role="alert" hidden></p>' + waNote +
+        '<div class="full actions"><button class="btn" type="submit">' + ic('send', 18) + 'Continue</button></div>' +
+      '</form><div id="tOut"></div>');
+  }
+  function openPrivate() {
+    var p = signedIn() ? profile : {};
+    openModal(mHead('Sell as a private seller') +
+      '<div><h2 id="mTitle">Sell your parts on Majimbo’s</h2><p class="muted">Listing is free during the pilot. Private sellers start as a New seller and build a trust rating over time.</p></div>' +
+      '<div class="disclaim">To keep buyers safe, our team checks private sellers more closely. We may ask where a part came from, and we remove sellers who get reports or poor ratings. Stolen parts are never allowed.</div>' +
+      '<form class="form" id="fPriv" novalidate>' +
+        '<div class="field"><label for="vName">Your name</label><input type="text" id="vName" autocomplete="name" value="' + esc(p.name || '') + '" data-autofocus></div>' +
+        '<div class="field"><label for="vPhone">WhatsApp number</label><input type="tel" id="vPhone" autocomplete="tel" placeholder="082 000 0000" value="' + esc(fmtPhone(p.phone || '')) + '"></div>' +
+        '<div class="field"><label for="vArea">Area</label><select id="vArea">' + opts(AREAS, 'Choose', p.area) + '</select></div>' +
+        '<div class="field"><label for="vFrom">Where are the parts from?</label><select id="vFrom">' + opts(['My own car', 'A car I stripped', 'Left over from a repair', 'Bought to resell', 'Other'], 'Choose', '') + '</select></div>' +
+        '<div class="field full"><label for="vSells">What are you selling?</label><textarea id="vSells" rows="2" maxlength="300" placeholder="e.g. Left headlight and grille for a 2014 Polo"></textarea></div>' +
+        '<div class="field full"><label for="vAbout">About you <span class="hint">(optional, raises your trust rating)</span></label><textarea id="vAbout" rows="2" maxlength="200" placeholder="e.g. Weekend mechanic in Lenasia, selling parts from cars I fix"></textarea></div>' +
+        '<label class="consent full"><input type="checkbox" id="vId"> <span>I’m happy to show my ID to the Majimbo’s team to get ID checked (adds 20 points to my trust rating).</span></label>' +
+        '<label class="consent full"><input type="checkbox" id="vOk"> <span>I own these parts and have the right to sell them. I agree to the <a href="legal.html#terms" target="_blank" rel="noopener">terms</a> and <a href="legal.html#privacy" target="_blank" rel="noopener">privacy policy</a>.</span></label>' +
+        '<p class="err full" id="vErr" role="alert" hidden></p>' + waNote +
+        '<div class="full actions"><button class="btn" type="submit">' + ic('send', 18) + 'Continue</button></div>' +
+      '</form><div id="vOut"></div>');
+  }
+  var INTERESTS = ['Free listing', 'Advertising package (wallboard and featured items)', 'Selling vehicles', 'Not sure yet'];
   function openRegister(interest) {
     var p = signedIn() ? profile : {}, b = p.business || {};
     openModal(mHead('Register your business') +
-      '<div><h2 id="mTitle">Get your business on Majimbo’s</h2><p class="muted">Listing is free during the pilot. Send us your details and we’ll add your shop and stock, then confirm on WhatsApp.</p></div>' +
+      '<div><h2 id="mTitle">Get your business on Majimbo’s</h2><p class="muted">Listing is free during the pilot. Send us your details and we’ll add your shop and stock, then confirm on WhatsApp. Not a business? <button class="linkish" type="button" data-act="private">Sell as a private seller</button>.</p></div>' +
       '<form class="form" id="fReg" novalidate>' +
         '<div class="field full"><label for="rName">Business name</label><input type="text" id="rName" maxlength="60" value="' + esc(b.name || '') + '" data-autofocus></div>' +
         '<div class="field"><label for="rType">Type of business</label><select id="rType">' + opts(Object.keys(BIZ_IC), 'Choose', b.type) + '</select></div>' +
@@ -1137,7 +1236,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
     { k: ['advertis', 'wallboard', 'advert', 'promot', 'feature', 'sponsor'], a: 'Businesses can book a spot on the wallboard at the top of the homepage, and sellers can feature items. Send us your details and we’ll explain the options.', acts: [{ label: 'Ask about advertising', act: 'register', interest: 'Wallboard advert' }] },
     { k: ['account', 'register', 'sign', 'login', 'log in', 'profile', 'password'], a: 'Use the profile button at the top right to save your details and the cars you own. During the pilot your profile is saved on this device only.', acts: [{ label: 'Open profile', act: 'profile' }] },
     { k: ['my car', 'vehicle', 'garage', 'suggest', 'upgrade', 'mod', 'fit'], a: 'Add your car to your profile. Your homepage will then show parts listed for it and upgrades worth looking at.', acts: [{ label: 'Add my car', act: 'profile', section: 'car' }] },
-    { k: ['price', 'cost', 'fee', 'free', 'charge', 'pay'], a: 'Searching and contacting sellers is free. Listing is free for businesses during the pilot. Wallboard and featured spots are paid; ask us for the prices.', acts: [{ label: 'Ask about prices', act: 'register', interest: 'Wallboard advert' }] },
+    { k: ['price', 'cost', 'fee', 'free', 'charge', 'pay'], a: 'Searching and contacting sellers is free. Listing is free for businesses and private sellers during the pilot. Wallboard and featured spots come in advertising packages; ask us for the prices.', acts: [{ label: 'Ask about packages', act: 'register', interest: 'Advertising package (wallboard and featured items)' }] },
+    { k: ['private', 'individual', 'rating', 'rate', 'review', 'trust score', 'stars'], a: 'Anyone can sell as a private seller. Private sellers get a trust rating out of 100: it goes up when they confirm their phone, ID and area, add a photo and an about section, and get good ratings from buyers after a sale. After a deal, open the seller’s trust rating and tap Rate this seller.', acts: [{ label: 'Sell as a private seller', act: 'private' }] },
     { k: ['deliver', 'courier', 'collect', 'pickup', 'shipping'], a: 'Most parts are collected from the seller. If you need delivery, agree it with the seller on WhatsApp.' },
     { k: ['contact', 'support', 'help', 'human', 'person', 'call', 'number', 'email', 'complain'], a: 'You can reach our customer care team on WhatsApp. The details are under Help and support at the bottom of the page.', acts: [{ label: 'Message customer care', act: 'contact', topic: 'Something else' }, { label: 'Show support lines', act: 'scroll', to: 'support' }] },
     { k: ['hello', 'hi', 'hey', 'howzit', 'sawubona', 'molo', 'good morning', 'salaam'], a: 'Hi! I can help with finding parts, selling, staying safe and your profile. What do you need?' },
@@ -1238,6 +1338,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
       case 'item': openItem(id); break;
       case 'veh': openVeh(id); break;
       case 'biz': openBiz(id); break;
+      case 'seller': openSeller(id, t.getAttribute('data-ref')); break;
+      case 'rate': openRate(id, t.getAttribute('data-ref')); break;
+      case 'private': closeAll(); if (botOpen && window.innerWidth < 700) openBot(false); openPrivate(); break;
       case 'wa': toast('This is an example business, so it has no WhatsApp number.'); break;
       case 'register': closeAll(); if (botOpen && window.innerWidth < 700) openBot(false); openRegister(t.getAttribute('data-interest')); break;
       case 'request': closeAll(); if (botOpen && window.innerWidth < 700) openBot(false); openRequest(); break;
@@ -1297,7 +1400,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   function err(id, msg) { var el = document.getElementById(id); el.textContent = msg; el.hidden = !msg; return !!msg; }
   document.addEventListener('submit', function (e) {
     var f = e.target, id = f.id;
-    if (['fOffer', 'fContact', 'fCreate', 'fSignin', 'fDetails', 'fCar', 'fBiz', 'fReg', 'fReq'].indexOf(id) === -1) return;
+    if (['fOffer', 'fContact', 'fCreate', 'fSignin', 'fDetails', 'fCar', 'fBiz', 'fReg', 'fReq', 'fRate', 'fPriv'].indexOf(id) === -1) return;
     e.preventDefault();
     if (id === 'fOffer') {
       var amt = Number($('#oAmt').value), s = $('#oSaid'), it = curItem;
@@ -1317,6 +1420,18 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
       var rn = $('#rName').value.trim(), rt = $('#rType').value, ra = $('#rArea').value, rp = $('#rPerson').value.trim(), rph = normPhone($('#rPhone').value), rs = $('#rSells').value.trim();
       if (err('rErr', !rn ? 'Add the business name.' : !rt ? 'Choose the type of business.' : !ra ? 'Choose the area.' : !rp ? 'Add your name.' : !rph ? 'Enter a 10-digit WhatsApp number, like 082 123 4567.' : !$('#rOk').checked ? 'Tick the box to agree, so we can list your business.' : '')) return;
       $('#rOut').innerHTML = readyBlock('New business for Majimbo’s\nBusiness: ' + rn + '\nType: ' + rt + '\nArea: ' + ra + '\nContact: ' + rp + ', ' + fmtPhone(rph) + (rs ? '\nSells: ' + rs : '') + '\nInterested in: ' + $('#rWant').value, 'Send on WhatsApp', 'register');
+      f.hidden = true;
+    }
+    if (id === 'fRate') {
+      var st = f.querySelector('input[name="tStar"]:checked'), ts = $('#tSay').value.trim(), tr = $('#tRef').value.trim();
+      if (err('tErr', !st ? 'Choose a rating from 1 to 5.' : !$('#tOk').checked ? 'Tick the box to confirm the rating is honest.' : '')) return;
+      $('#tOut').innerHTML = readyBlock('Seller rating for Majimbo’s\nSeller: ' + curRate.name + (tr ? '\nListing: ' + tr : '') + '\nRating: ' + st.value + ' out of 5\nDeal: ' + $('#tDeal').value + (ts ? '\nComment: ' + ts : ''), 'Send on WhatsApp', 'rate');
+      f.hidden = true;
+    }
+    if (id === 'fPriv') {
+      var vn = $('#vName').value.trim(), vp = normPhone($('#vPhone').value), va = $('#vArea').value, vf = $('#vFrom').value, vs = $('#vSells').value.trim(), vb = $('#vAbout').value.trim();
+      if (err('vErr', !vn ? 'Add your name.' : !vp ? 'Enter a 10-digit WhatsApp number, like 082 123 4567.' : !va ? 'Choose your area.' : !vf ? 'Tell us where the parts are from.' : !vs ? 'Tell us what you’re selling.' : !$('#vOk').checked ? 'Tick the box to confirm you own the parts.' : '')) return;
+      $('#vOut').innerHTML = readyBlock('New private seller for Majimbo’s\nName: ' + vn + '\nWhatsApp: ' + fmtPhone(vp) + '\nArea: ' + va + '\nParts from: ' + vf + '\nSelling: ' + vs + (vb ? '\nAbout: ' + vb : '') + '\nID check: ' + ($('#vId').checked ? 'Yes, happy to show ID' : 'Not now'), 'Send on WhatsApp', 'private');
       f.hidden = true;
     }
     if (id === 'fReq') {
@@ -1403,13 +1518,17 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
     var ref = r.ref || ('MJB-' + (1001 + i));
     return { id: ref, ref: ref, title: title, cat: r.category || 'Other', make: r.make || '', model: r.model || '', y1: num(r.yearfrom), y2: num(r.yearto), cond: condOf(r.condition), price: num(r.price), neg: yes(r.negotiable), seller: r.seller || 'Private seller', sellerWa: r.sellerwhatsapp || '', area: r.area || '', note: r.notes || '', featured: yes(r.featured), photo: r.photo || '', order: i };
   }
+  function mapSeller(r, i) {
+    if (!r.name) return null;
+    return { id: 's' + (i + 1), name: r.name, wa: r.whatsapp || '', area: r.area || '', phoneOk: yes(r.phoneconfirmed), idOk: yes(r.idchecked), addrOk: yes(r.addressconfirmed), photo: r.photo || '', about: r.about || '', joined: r.joined || '', sales: num(r.sales), rating: num(r.rating), reviews: num(r.reviews), status: r.status || '' };
+  }
   function mapVehicle(r, i) {
     if (!r.title || hidden(r.status)) return null;
     return { id: 'v' + (i + 1), title: r.title, price: num(r.price), km: num(r.mileage), gear: r.gearbox || '', fuel: r.fuel || '', hist: r.servicehistory || '', area: r.area || '', dealer: r.dealer || '', photo: r.photo || '' };
   }
   function getCSV(url) { return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(parseCSV); }
   function loadData() {
-    var jobs = [['businesses', mapBiz], ['listings', mapListing], ['vehicles', mapVehicle]].filter(function (j) { return CFG.sheets[j[0]]; });
+    var jobs = [['businesses', mapBiz], ['listings', mapListing], ['vehicles', mapVehicle], ['sellers', mapSeller]].filter(function (j) { return CFG.sheets[j[0]]; });
     if (!jobs.length) { afterData(); return; }
     Promise.all(jobs.map(function (j) {
       return getCSV(CFG.sheets[j[0]]).then(function (rows) { return [j[0], rows.map(j[1]).filter(Boolean)]; }, function () { return [j[0], null]; });
@@ -1417,13 +1536,19 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
       var got = {}, ok = 0;
       res.forEach(function (r) { if (r[1]) { got[r[0]] = r[1]; ok++; } });
       loading = false;
-      if (ok) { REAL = true; BIZ = got.businesses || []; LISTINGS = got.listings || []; VEHICLES = got.vehicles || []; }
+      if (ok) { REAL = true; BIZ = got.businesses || []; LISTINGS = got.listings || []; VEHICLES = got.vehicles || []; SELLERS = got.sellers || []; }
       loadFailed = ok < res.length;
       afterData();
     });
   }
   function afterData() {
-    LISTINGS.forEach(function (l) { var b = bizByName(l.seller); if (b) { l.biz = b; if (!l.area) l.area = b.area; } });
+    LISTINGS.forEach(function (l) {
+      var b = bizByName(l.seller);
+      if (b) { l.biz = b; if (!l.area) l.area = b.area; return; }
+      l.priv = true; l.ps = sellerByName(l.seller);
+      if (l.ps && !l.area) l.area = l.ps.area;
+    });
+    LISTINGS = LISTINGS.filter(function (l) { return !(l.ps && suspended(l.ps)); });
     renderNotice(); renderWall(); renderFeatured(); renderAll(); openFromHash();
   }
   function renderNotice() {

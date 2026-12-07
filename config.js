@@ -8,8 +8,8 @@
 window.MJB_CONFIG = {
 
   // Customer care. Write numbers the normal way, e.g. "082 123 4567".
-  carePhone: "",          // number people can call
-  careWhatsApp: "",       // WhatsApp number for customer care (can be the same number)
+  carePhone: "083 536 8693",          // number people can call
+  careWhatsApp: "083 536 8693",       // WhatsApp number for customer care (can be the same number)
   careEmail: "",          // e.g. "help@majimbos.co.za"
   careHours: "",          // e.g. "Mon to Sat, 08:00 to 17:00"
 
@@ -22,7 +22,8 @@ window.MJB_CONFIG = {
   sheets: {
     businesses: "",
     listings: "",
-    vehicles: ""
+    vehicles: "",
+    sellers: ""       // private sellers and their trust details
   },
 
   // Show example businesses and parts until the sheet links above are filled in.

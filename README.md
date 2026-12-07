@@ -16,7 +16,7 @@ The site is a static website (GitHub Pages) that reads its listings from a Googl
 
 ### How it works during the pilot
 
-- Businesses, listings and vehicles come from three tabs of the Google Sheet, published to the web as CSV. Edit the sheet and the site updates within a few minutes.
+- Businesses, listings, vehicles and private sellers come from four tabs of the Google Sheet, published to the web as CSV. Edit the sheet and the site updates within a few minutes.
 - Buyers contact sellers with WhatsApp buttons that fill in a message (part name, reference and price).
 - "Register your business", "Request a part", "Contact us" and "Report a listing" open WhatsApp to the customer care number set in `config.js`.
 - Profiles and saved cars stay in the visitor's own browser. Real accounts and self-posting come in the next phase (Supabase).
@@ -30,6 +30,10 @@ The site is a static website (GitHub Pages) that reads its listings from a Googl
 ### Before sharing publicly
 
 - Fill in `carePhone`, `careWhatsApp`, `careEmail` and `careHours` in `config.js`.
-- Paste the three published sheet links into `config.js`.
+- Paste the four published sheet links into `config.js`.
 - Set `showExamples` to `false`.
 - Fill in the placeholders in `legal.html`.
+
+## Private sellers and trust ratings
+
+Private sellers live in the Sellers tab. A listing whose Seller matches a name there shows that seller's trust rating (out of 100): 10 for joining, phone confirmed 10, ID checked 20, address confirmed 10, photo 5, about section 5, buyer ratings up to 25 and completed sales up to 15. Buyers send ratings to customer care on WhatsApp; check them, then update Sales, Rating and Reviews. Set Status to Watch to show an "Under review" warning, or Suspended to hide the seller's listings.
