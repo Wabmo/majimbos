@@ -22,8 +22,8 @@ window.MJB_CONFIG = {
   // The site then ignores the Google Sheet links below. Find both in Supabase: Project Settings > API Keys.
   // Use the "publishable" key (starts sb_publishable_) or the older "anon public" key. Both are meant to be public.
   // NEVER paste the "secret" or "service_role" key here: it would give anyone full control.
-  supabaseUrl: "",        // e.g. "https://abcdefghijkl.supabase.co"
-  supabaseKey: "",        // the publishable (or anon public) key
+  supabaseUrl: "https://qldwylpauxonanawyzta.supabase.co",      // e.g. "https://abcdefghijkl.supabase.co"
+  supabaseKey: "sb_publishable_NpzsyzohuJQA7gdRKyt8iA_x7vGcxQl",      // the publishable (or anon public) key
 
   // Google Sheet links. In Google Sheets: File > Share > Publish to web,
   // choose the tab, choose "Comma-separated values (.csv)", Publish, and paste the link here.
