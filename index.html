@@ -33,22 +33,6 @@ img { max-width: 100%; }
   --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --plate: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0A1630; --soft: #0F1F40; --card: #11244A; --ink: #EAF0FB; --ink2: #C3CFE6; --muted: #9DACC9; --line: #24395F;
-    --blue: #8FB1FF; --blue-hover: #B2CAFF; --blue-ink: #0A1630; --blue-soft: #19305E;
-    --new: #74D4A2; --used: #9DBAFF; --after: #F2C46B; --danger: #FF9B8E;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3); --lift: 0 12px 36px rgba(0, 0, 0, 0.5);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0A1630; --soft: #0F1F40; --card: #11244A; --ink: #EAF0FB; --ink2: #C3CFE6; --muted: #9DACC9; --line: #24395F;
-  --blue: #8FB1FF; --blue-hover: #B2CAFF; --blue-ink: #0A1630; --blue-soft: #19305E;
-  --new: #74D4A2; --used: #9DBAFF; --after: #F2C46B; --danger: #FF9B8E;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3); --lift: 0 12px 36px rgba(0, 0, 0, 0.5);
-  color-scheme: dark;
-}
 *, *::before, *::after { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 31; background: var(--bg); }
